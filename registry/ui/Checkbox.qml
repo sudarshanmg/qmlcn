@@ -8,7 +8,7 @@ import QtQuick.Templates as T
 T.CheckBox {
     id: control
 
-    property real  radius: Math.round(Theme.indicatorSize / 4)
+    property real  radius: Math.round(Theme.indicatorSize * 0.3)
     property color checkedColor: Theme.primary
     property color checkmarkColor: Theme.primaryForeground
     property color backgroundColor: Theme.field
@@ -31,7 +31,8 @@ T.CheckBox {
         readonly property bool marked: control.checkState !== Qt.Unchecked
         color: marked ? control.checkedColor : control.backgroundColor
         border.width: control.borderWidth
-        border.color: marked ? Theme.alpha("#000000", 0.2) : control.hovered ? Theme.alpha(control.checkedColor, 0.8) : control.borderColor
+        border.color: marked ? Qt.darker(control.checkedColor, Theme.dark ? 1.2 : 1.1)
+                    : control.hovered ? Qt.tint(control.borderColor, Theme.alpha(Theme.foreground, 0.2)) : control.borderColor
         Behavior on color { ColorAnimation { duration: Theme.durationFast } }
 
         Shape {

@@ -26,6 +26,7 @@ T.TextField {
     selectedTextColor: Theme.primaryForeground
     verticalAlignment: TextInput.AlignVCenter
     opacity: enabled ? 1 : 0.5
+    hoverEnabled: true
 
     // Templates draw no placeholder of their own.
     Text {
@@ -45,9 +46,14 @@ T.TextField {
         color: control.backgroundColor
         border.width: control.borderWidth
         border.color: control.invalid ? Theme.destructive
-                    : control.activeFocus ? control.focusColor : control.borderColor
+                    : control.activeFocus ? control.focusColor
+                    : control.hovered ? Qt.tint(control.borderColor, Theme.alpha(Theme.foreground, 0.12)) : control.borderColor
         Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }
 
-        FocusRing { shown: control.activeFocus; controlRadius: parent.radius }
+        FocusRing {
+            shown: control.activeFocus
+            controlRadius: parent.radius
+            ringColor: Theme.alpha(control.invalid ? Theme.destructive : control.focusColor, 0.3)
+        }
     }
 }

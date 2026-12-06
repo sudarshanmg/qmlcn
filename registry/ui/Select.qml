@@ -1,10 +1,11 @@
 import QtQuick
+import QtQuick.Shapes
 import QtQuick.Templates as T
 
 // Select { model: ["Light", "Dark", "System"]; onActivated: i => ... }
 // With objects, set textRole (and valueRole) as with any ComboBox.
-// Looks like a push button with an up/down chevron; the open list highlights
-// in the accent color and marks the current item on the left.
+// Looks like a button with an up/down chevron; the open list highlights the
+// row under the pointer and ticks the current one on the right.
 // Overridable: radius, backgroundColor, foregroundColor, borderColor,
 // borderWidth, popupColor, highlightColor, highlightedTextColor, shadow.
 T.ComboBox {
@@ -16,8 +17,8 @@ T.ComboBox {
     property color borderColor: Theme.input
     property real  borderWidth: Theme.borderWidth
     property color popupColor: Theme.surface(Theme.popover)
-    property color highlightColor: Theme.primary
-    property color highlightedTextColor: Theme.primaryForeground
+    property color highlightColor: Theme.accent
+    property color highlightedTextColor: Theme.accentForeground
     property bool  shadow: Theme.shadowEnabled
 
     implicitWidth: 180
@@ -26,6 +27,7 @@ T.ComboBox {
     rightPadding: Theme.controlPadding + 18
     font.family: Theme.fontSans
     font.pixelSize: Theme.textSm
+    font.weight: Theme.controlWeight
     opacity: enabled ? 1 : 0.5
     hoverEnabled: true
 
@@ -37,36 +39,47 @@ T.ComboBox {
         elide: Text.ElideRight
     }
 
-    // Up/down chevrons, the desktop sign for "pick one of a list".
-    indicator: Column {
+    // Up/down chevrons, the desktop sign for "pick one of a list". Drawn on
+    // a 10x14 grid (not font glyphs, whose two halves never match) and scaled.
+    indicator: Item {
+        readonly property real k: Theme.textSm / 16
+        width: 10 * k
+        height: 14 * k
         x: control.width - width - Theme.controlPadding + 2
         y: (control.height - height) / 2
-        spacing: -Math.round(Theme.textXs * 0.45)
-        Repeater {
-            model: ["⌃", "⌄"]
-            Text {
-                required property string modelData
-                text: modelData
-                font.pixelSize: Theme.textXs
-                color: Theme.mutedForeground
-                height: Math.round(Theme.textXs * 0.9)
-            }
+        Shape {
+        width: 10; height: 14
+        scale: parent.k
+        transformOrigin: Item.TopLeft
+        preferredRendererType: Shape.CurveRenderer
+        ShapePath {
+            strokeColor: Theme.mutedForeground
+            strokeWidth: 1.6
+            fillColor: "transparent"
+            capStyle: ShapePath.RoundCap
+            joinStyle: ShapePath.RoundJoin
+            startX: 2; startY: 5
+            PathLine { x: 5; y: 2.2 }
+            PathLine { x: 8; y: 5 }
+            PathMove { x: 2; y: 9 }
+            PathLine { x: 5; y: 11.8 }
+            PathLine { x: 8; y: 9 }
+        }
         }
     }
 
-    readonly property color _fill: control.down || control.popup.visible
-                                   ? Qt.tint(backgroundColor, Qt.rgba(0, 0, 0, 0.1))
-                                   : control.hovered ? Qt.tint(backgroundColor, Theme.dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0, 0, 0, 0.03))
+    readonly property bool _pressed: control.down || control.popup.visible
+    readonly property color _fill: _pressed
+                                   ? Qt.tint(backgroundColor, Qt.rgba(0, 0, 0, 0.06))
+                                   : control.hovered ? Qt.tint(backgroundColor, Theme.dark ? Qt.rgba(1, 1, 1, 0.04) : Qt.rgba(0, 0, 0, 0.025))
                                    : backgroundColor
 
-    background: Rectangle {
+    background: Face {
+        color: control._fill
         radius: control.radius
-        border.width: control.borderWidth
-        border.color: control.borderColor
-        gradient: Gradient {
-            GradientStop { position: 0; color: Theme.faceTop(control._fill) }
-            GradientStop { position: 1; color: Theme.faceBottom(control._fill) }
-        }
+        borderColor: control.borderColor
+        borderWidth: control.borderWidth
+        pressed: control._pressed
 
         FocusRing { shown: control.visualFocus; controlRadius: parent.radius }
     }
@@ -78,8 +91,8 @@ T.ComboBox {
 
         width: ListView.view.width
         implicitHeight: Theme.rowHeight
-        leftPadding: 24
-        rightPadding: 8
+        leftPadding: 8
+        rightPadding: 28
         hoverEnabled: true
         highlighted: control.highlightedIndex === index
 
@@ -95,12 +108,10 @@ T.ComboBox {
             color: item.highlighted ? control.highlightColor : "transparent"
         }
 
-        Text {
-            x: 7
+        Check {
+            x: item.width - width - 10
             anchors.verticalCenter: parent.verticalCenter
             visible: control.currentIndex === item.index
-            text: "✓"
-            font.pixelSize: Theme.textSm
             color: item.highlighted ? control.highlightedTextColor : Theme.popoverForeground
         }
     }

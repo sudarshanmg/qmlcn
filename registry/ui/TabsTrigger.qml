@@ -7,11 +7,11 @@ import QtQuick.Templates as T
 T.TabButton {
     id: control
 
-    property color indicatorColor: Theme.primary
+    property color indicatorColor: Theme.foreground
     property real  indicatorHeight: 2
     property color foregroundColor: Theme.mutedForeground
     property color checkedForegroundColor: Theme.foreground
-    property color hoverColor: Theme.alpha(Theme.accent, 0.6)
+    property color hoverColor: "transparent"
     property real  radius: Theme.radiusSm
 
     implicitWidth: implicitContentWidth + leftPadding + rightPadding
@@ -24,7 +24,7 @@ T.TabButton {
         text: control.text
         font.family: Theme.fontSans
         font.pixelSize: Theme.textSm
-        font.weight: control.checked ? Font.DemiBold : Theme.fontWeight
+        font.weight: Theme.controlWeight
         color: control.checked || control.hovered ? control.checkedForegroundColor : control.foregroundColor
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter

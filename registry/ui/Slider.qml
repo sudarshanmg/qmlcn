@@ -11,9 +11,9 @@ T.Slider {
     property color trackColor: Theme.track
     property color fillColor: Theme.primary
     property color handleColor: "#ffffff"
-    property color handleBorderColor: Theme.alpha("#000000", 0.18)
+    property color handleBorderColor: Theme.alpha("#000000", 0.12)
     property real  trackHeight: Math.max(4, Math.round(Theme.indicatorSize * 0.25))
-    property real  handleSize: Theme.indicatorSize + 2
+    property real  handleSize: Theme.indicatorSize
     property real  handleRadius: Theme.radiusFull
 
     implicitWidth: 200
@@ -35,6 +35,16 @@ T.Slider {
             radius: parent.radius
             color: control.fillColor
         }
+    }
+
+    // Shadow under the knob.
+    Rectangle {
+        x: control.handle.x
+        y: control.handle.y + 1
+        width: control.handle.width; height: control.handle.height
+        radius: control.handle.radius
+        color: Theme.alpha("#000000", Theme.dark ? 0.35 : 0.12)
+        z: -0.5
     }
 
     handle: Rectangle {

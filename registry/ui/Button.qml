@@ -2,9 +2,9 @@ import QtQuick
 import QtQuick.Templates as T
 
 // Button { text: "Save"; variant: "primary"; onClicked: ... }
-//   variant: default     raised push button (the everyday one)
-//            primary     raised, in the accent color: the default action
-//            destructive raised, red: delete, discard
+//   variant: default     neutral face with a hairline border (the everyday one)
+//            primary     the accent color: the default action
+//            destructive red: delete, discard
 //            secondary   soft fill, no border
 //            outline     border only
 //            ghost       flat until hovered: toolbars, icon buttons
@@ -12,7 +12,7 @@ import QtQuick.Templates as T
 //   size:    default | sm | lg | icon
 // With an icon: icon.source: "file.svg" (or put an icon-font glyph in text).
 // Overridable: radius, backgroundColor, foregroundColor, hoverColor,
-// borderColor, borderWidth, raised (gradient face, from Theme.bevel).
+// borderColor, borderWidth, raised (top highlight and shadow, from Theme.bevel).
 T.Button {
     id: control
 
@@ -42,11 +42,11 @@ T.Button {
     readonly property bool _solid: variant === "primary" || variant === "destructive"
     property bool  raised: variant === "default" || _solid
     // Flat buttons pick up `accent` on hover; filled ones lighten (dark) or darken (light).
-    property color hoverColor: _flat ? Theme.accent : _shade(backgroundColor, 0.06)
-    property color borderColor: _solid ? Theme.alpha("#000000", 0.2) : Theme.input
+    property color hoverColor: _flat ? Theme.accent : _shade(backgroundColor, _solid ? 0.08 : 0.04)
+    property color borderColor: _solid ? Qt.darker(backgroundColor, Theme.dark ? 1.25 : 1.12) : Theme.input
     property real  borderWidth: variant === "default" || variant === "outline" || _solid ? Theme.borderWidth : 0
 
-    function _shade(c, k) { return Qt.tint(c, Theme.dark || _solid ? Qt.rgba(1, 1, 1, k) : Qt.rgba(0, 0, 0, k)) }
+    function _shade(c, k) { return Qt.tint(c, Theme.dark || _solid ? Qt.rgba(1, 1, 1, k) : Qt.rgba(0, 0, 0, k * 0.6)) }
 
     implicitHeight: size === "sm" ? Theme.controlHeightSm : size === "lg" ? Theme.controlHeightLg : Theme.controlHeight
     implicitWidth: size === "icon" ? implicitHeight
@@ -60,13 +60,13 @@ T.Button {
     hoverEnabled: true
     font.family: Theme.fontSans
     font.pixelSize: Theme.textSm
-    font.weight: Theme.fontWeight
+    font.weight: Theme.controlWeight
     icon.width: Math.round(Theme.textSm * 1.15)
     icon.height: Math.round(Theme.textSm * 1.15)
 
     readonly property color _ink: _flat && variant !== "link" && hovered ? Theme.accentForeground : foregroundColor
     readonly property color _fill: variant === "link" ? "transparent"
-                                 : down ? (_flat ? _shade(Theme.accent, 0.06) : Qt.tint(backgroundColor, Qt.rgba(0, 0, 0, 0.12)))
+                                 : down ? (_flat ? _shade(Theme.accent, 0.04) : Qt.tint(backgroundColor, Qt.rgba(0, 0, 0, 0.08)))
                                  : hovered ? hoverColor : backgroundColor
 
     contentItem: Row {
@@ -89,15 +89,15 @@ T.Button {
         x: (control.availableWidth - implicitWidth) / 2
     }
 
-    background: Rectangle {
+    // Pressed, the face goes flat.
+    background: Face {
+        color: control._fill
         radius: control.radius
-        border.width: control.borderWidth
-        border.color: control.borderColor
-        // A raised face is lit from above; pressed, it goes flat.
-        gradient: Gradient {
-            GradientStop { position: 0; color: control.raised && !control.down ? Theme.faceTop(control._fill) : control._fill }
-            GradientStop { position: 1; color: control.raised && !control.down ? Theme.faceBottom(control._fill) : control._fill }
-        }
+        borderColor: control.borderColor
+        borderWidth: control.borderWidth
+        raised: control.raised
+        pressed: control.down
+        sheen: control._solid ? 0.12 : 0
 
         FocusRing { shown: control.visualFocus; controlRadius: parent.radius }
     }

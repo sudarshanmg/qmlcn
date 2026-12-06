@@ -4,10 +4,10 @@ import QtQuick.Templates as T
 
 // One row of a Menu.
 //   MenuItem { text: "Copy"; shortcut: "Ctrl+C"; onTriggered: ... }
-//   MenuItem { text: "Show hidden"; checkable: true }   // gets a check mark
+//   MenuItem { text: "Show hidden"; checkable: true }   // ticked on the right
 //   MenuItem { text: "Delete"; destructive: true }
-// The row under the pointer or keyboard highlights in the accent color, as
-// desktop menus do. Overridable: radius, highlightColor,
+// The row under the pointer or keyboard gets a soft highlight; destructive
+// rows tint red. Overridable: radius, highlightColor,
 // highlightedTextColor, foregroundColor.
 T.MenuItem {
     id: control
@@ -17,16 +17,16 @@ T.MenuItem {
     property string shortcut: ""
 
     property real  radius: Theme.radiusSm
-    property color highlightColor: destructive ? Theme.destructive : Theme.primary
-    property color highlightedTextColor: destructive ? Theme.destructiveForeground : Theme.primaryForeground
+    property color highlightColor: destructive ? Theme.tint(Theme.destructive) : Theme.accent
+    property color highlightedTextColor: destructive ? Theme.destructive : Theme.accentForeground
     property color foregroundColor: destructive ? Theme.destructive : Theme.popoverForeground
 
     readonly property color _ink: highlighted ? highlightedTextColor : foregroundColor
 
     implicitWidth: Math.max(implicitBackgroundWidth, implicitContentWidth + leftPadding + rightPadding)
     implicitHeight: Theme.rowHeight
-    leftPadding: checkable ? 28 : 8
-    rightPadding: subMenu ? 24 : 8
+    leftPadding: 8
+    rightPadding: subMenu || checkable ? 28 : 8
     opacity: enabled ? 1 : 0.5
     hoverEnabled: true
 
@@ -45,16 +45,14 @@ T.MenuItem {
             text: control.shortcut
             font.family: Theme.fontSans
             font.pixelSize: Theme.textXs
-            color: control.highlighted ? Theme.alpha(control.highlightedTextColor, 0.8) : Theme.mutedForeground
+            color: Theme.mutedForeground
         }
     }
 
-    indicator: Text {
-        x: 10
+    indicator: Check {
+        x: control.width - width - 10
         anchors.verticalCenter: parent.verticalCenter
         visible: control.checked
-        text: "✓"
-        font.pixelSize: Theme.textSm
         color: control._ink
     }
 

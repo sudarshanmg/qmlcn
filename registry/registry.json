@@ -27,7 +27,8 @@
         "Button.qml"
       ],
       "dependencies": [
-        "focus-ring"
+        "focus-ring",
+        "face"
       ],
       "description": "Push, primary, destructive and flat variants; four sizes"
     },
@@ -39,6 +40,13 @@
         "elevation"
       ],
       "description": "Titled container with content and footer"
+    },
+    "check": {
+      "files": [
+        "Check.qml"
+      ],
+      "dependencies": [],
+      "description": "Tick mark for menus and selects"
     },
     "checkbox": {
       "files": [
@@ -64,6 +72,13 @@
       ],
       "dependencies": [],
       "description": "The theme's drop shadow for floating surfaces"
+    },
+    "face": {
+      "files": [
+        "Face.qml"
+      ],
+      "dependencies": [],
+      "description": "Face of buttons and selects: hairline border, top highlight, sheen"
     },
     "focus-ring": {
       "files": [
@@ -102,7 +117,8 @@
         "MenuSeparator.qml"
       ],
       "dependencies": [
-        "elevation"
+        "elevation",
+        "check"
       ],
       "description": "Dropdown and context menu"
     },
@@ -135,7 +151,9 @@
       ],
       "dependencies": [
         "focus-ring",
-        "elevation"
+        "elevation",
+        "face",
+        "check"
       ],
       "description": "Dropdown picker"
     },

@@ -11,9 +11,9 @@ into your project, and from then on it's your code: change the padding, add a
 variant, delete what you don't use. There's nothing to update and no upstream
 to fight.
 
-- **Desktop-native by default.** An accent color for selection and default
-  actions, raised push buttons, menus that highlight like the platform's,
-  shadows under popups, and the system UI font.
+- **Modern by default.** Quiet neutral surfaces with hairline borders, an
+  accent kept for what matters (default actions, checked controls, focus),
+  soft shadows under popups, and Geist type.
 - **Rice everything.** A theme sets colors and the feel (radius, borders,
   translucency, shadows, motion); every component also takes its own
   overrides.
@@ -93,7 +93,7 @@ fork or a local folder, set `QMLCN_REGISTRY` to a URL or path.
 |---|---|
 | `avatar` | round picture with an initials `fallback` until it loads |
 | `badge` | default, secondary, outline, destructive |
-| `button` | default (raised push button), primary (accent), destructive, secondary, outline, ghost, link; sizes sm, default, lg, icon; `icon.source` |
+| `button` | default (neutral face, hairline border), primary (accent), destructive, secondary, outline, ghost, link; sizes sm, default, lg, icon; `icon.source` |
 | `card` | title, description, content, footer |
 | `checkbox` | checked, unchecked, partial |
 | `dialog` | modal with title, description and action buttons |
@@ -172,8 +172,8 @@ component. All keys are optional:
 }
 ```
 
-- `bevel`: how raised push buttons look; 0 is flat, 1 (default) a subtle
-  light-from-above gradient, 2 stronger.
+- `bevel`: depth of buttons and selects (top-edge highlight, sheen on
+  accent buttons, hairline shadow); 0 is flat, 1 the default, 2 stronger.
 - `surfaceOpacity` below 1 makes cards, menus, popovers and dialogs
   translucent; pair it with your compositor's blur for glass.
 - `shadow` draws under floating surfaces (skipped on the software renderer).

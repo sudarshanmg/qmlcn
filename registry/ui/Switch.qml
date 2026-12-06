@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Templates as T
 
 // Switch { text: "Wi-Fi"; checked: true; onToggled: ... }
-// An accent track when on, and a white knob with a soft edge either way.
+// An accent track when on, and a white knob either way.
 // Overridable: checkedColor, trackColor, knobColor, checkedKnobColor,
 // trackWidth, trackHeight, foregroundColor (label).
 T.Switch {
@@ -12,8 +12,8 @@ T.Switch {
     property color trackColor: Theme.track
     property color knobColor: "#ffffff"
     property color checkedKnobColor: "#ffffff"
-    property real  trackWidth: Math.round(Theme.indicatorSize * 2.25)
-    property real  trackHeight: Theme.indicatorSize + 4
+    property real  trackWidth: Math.round(Theme.indicatorSize * 2)
+    property real  trackHeight: Theme.indicatorSize + 2
     property color foregroundColor: Theme.foreground
 
     implicitWidth: implicitIndicatorWidth + (text ? spacing + implicitContentWidth : 0)
@@ -31,14 +31,23 @@ T.Switch {
         color: control.checked ? control.checkedColor : control.trackColor
         Behavior on color { ColorAnimation { duration: Theme.duration } }
 
+        // Shadow under the knob.
+        Rectangle {
+            width: parent.height - 4; height: width
+            radius: Theme.radiusFull
+            y: 3
+            x: control.checked ? parent.width - width - 2 : 2
+            color: Theme.alpha("#000000", Theme.dark ? 0.35 : 0.15)
+            Behavior on x { NumberAnimation { duration: Theme.duration; easing.type: Theme.easing } }
+        }
+
         Rectangle {
             width: parent.height - 4; height: width
             radius: Theme.radiusFull
             y: 2
             x: control.checked ? parent.width - width - 2 : 2
             color: control.checked ? control.checkedKnobColor : control.knobColor
-            border.width: 1
-            border.color: Theme.alpha("#000000", 0.12)
+            border.width: 0
             Behavior on x { NumberAnimation { duration: Theme.duration; easing.type: Theme.easing } }
         }
 

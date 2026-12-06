@@ -35,6 +35,16 @@ Rectangle {
     layer.enabled: shadow && Theme.shadowEnabled && GraphicsInfo.api !== GraphicsInfo.Software
     layer.effect: Elevation {}
 
+    // Light catching the top edge, in dark mode.
+    Rectangle {
+        x: card.radius
+        y: card.border.width
+        width: card.width - card.radius * 2
+        height: 1
+        visible: Theme.dark && Theme.bevel > 0
+        color: Theme.alpha("#ffffff", 0.04 * Theme.bevel)
+    }
+
     // Header and content keep their natural height at the top; when the card
     // is stretched (e.g. to match a taller neighbour) the footer stays on the
     // bottom edge and the extra space sits between them.
@@ -56,6 +66,7 @@ Rectangle {
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textSm
                 font.weight: Font.DemiBold
+                font.letterSpacing: -0.1
                 color: card.titleColor
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
