@@ -112,8 +112,9 @@ QtObject {
     // accent buttons and the hairline shadow under them. 0 is flat, 1 the
     // default, 2 stronger.
     readonly property real bevel:          _num(source.bevel, 1)
-    // Below 1, cards, popovers, menus and dialogs turn translucent (pair it
-    // with compositor blur for glass).
+    // Below 1, cards turn translucent (pair it with compositor blur behind a
+    // shell panel for glass). Popups, menus and dialogs stay opaque: nothing
+    // blurs what is under them inside a window, so they would be unreadable.
     readonly property real surfaceOpacity: _num(source.surfaceOpacity, 1)
     // Menus, popovers, dialogs and tooltips cast it; cards only when asked.
     readonly property var  _shadow: Object.assign({ enabled: true, blur: 0.8, offsetY: 8,

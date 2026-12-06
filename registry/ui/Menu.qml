@@ -14,7 +14,7 @@ T.Menu {
     id: control
 
     property real  radius: Theme.radiusMd
-    property color backgroundColor: Theme.surface(Theme.popover)
+    property color backgroundColor: Theme.popover
     property color borderColor: Theme.border
     property real  borderWidth: Theme.borderWidth
     property bool  shadow: Theme.shadowEnabled

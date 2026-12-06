@@ -16,7 +16,7 @@ T.ComboBox {
     property color foregroundColor: Theme.foreground
     property color borderColor: Theme.input
     property real  borderWidth: Theme.borderWidth
-    property color popupColor: Theme.surface(Theme.popover)
+    property color popupColor: Theme.popover
     property color highlightColor: Theme.accent
     property color highlightedTextColor: Theme.accentForeground
     property bool  shadow: Theme.shadowEnabled

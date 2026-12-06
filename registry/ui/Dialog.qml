@@ -19,7 +19,7 @@ T.Dialog {
     property string description: ""
     property alias actions: actionRow.data
     property real  radius: Theme.radiusLg
-    property color backgroundColor: Theme.surface(Theme.background)
+    property color backgroundColor: Theme.background
     property color borderColor: Theme.border
     property real  borderWidth: Theme.borderWidth
     property color titleColor: Theme.foreground

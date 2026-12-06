@@ -9,7 +9,7 @@ T.ToolTip {
     id: control
 
     property real  radius: Theme.radiusSm
-    property color backgroundColor: Theme.surface(Theme.popover)
+    property color backgroundColor: Theme.popover
     property color foregroundColor: Theme.popoverForeground
     property color borderColor: Theme.border
     property bool  shadow: Theme.shadowEnabled

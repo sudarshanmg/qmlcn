@@ -174,8 +174,9 @@ component. All keys are optional:
 
 - `bevel`: depth of buttons and selects (top-edge highlight, sheen on
   accent buttons, hairline shadow); 0 is flat, 1 the default, 2 stronger.
-- `surfaceOpacity` below 1 makes cards, menus, popovers and dialogs
-  translucent; pair it with your compositor's blur for glass.
+- `surfaceOpacity` below 1 makes cards translucent; pair it with your
+  compositor's blur for glass. Menus, popovers and dialogs stay opaque, since
+  nothing blurs what is behind them inside a window.
 - `shadow` draws under floating surfaces (skipped on the software renderer).
 - `fontWeight`: `normal`, `medium`, `semibold` or `bold`, for control labels.
 - `motion.scale` stretches every animation (0.5 snappy, 2 lazy; 0 is none);
