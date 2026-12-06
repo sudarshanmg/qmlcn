@@ -1,0 +1,51 @@
+{
+  "name": "Editorial Mono",
+  "mode": "dark",
+  "radius": 10,
+  "font": {
+    "sans": "Geist",
+    "mono": "Geist Mono"
+  },
+  "dark": {
+    "background": "#0a0a0b",
+    "foreground": "#ededea",
+    "card": "#111113",
+    "cardForeground": "#ededea",
+    "popover": "#18181b",
+    "popoverForeground": "#ededea",
+    "primary": "#9db4ff",
+    "primaryForeground": "#0a0a0b",
+    "secondary": "#18181b",
+    "secondaryForeground": "#ededea",
+    "muted": "#18181b",
+    "mutedForeground": "#8b8b86",
+    "accent": "#1f1f23",
+    "accentForeground": "#ededea",
+    "destructive": "#ff8a80",
+    "destructiveForeground": "#0a0a0b",
+    "border": "#2b2b30",
+    "input": "#2b2b30",
+    "ring": "#9db4ff"
+  },
+  "light": {
+    "background": "#f6f6f3",
+    "foreground": "#141416",
+    "card": "#ffffff",
+    "cardForeground": "#141416",
+    "popover": "#ffffff",
+    "popoverForeground": "#141416",
+    "primary": "#2f4fbf",
+    "primaryForeground": "#ffffff",
+    "secondary": "#e6e6e2",
+    "secondaryForeground": "#1a1a1c",
+    "muted": "#ecece8",
+    "mutedForeground": "#5c5c61",
+    "accent": "#e6e6e2",
+    "accentForeground": "#1a1a1c",
+    "destructive": "#b3261e",
+    "destructiveForeground": "#ffffff",
+    "border": "#d6d6d1",
+    "input": "#d6d6d1",
+    "ring": "#2f4fbf"
+  }
+}

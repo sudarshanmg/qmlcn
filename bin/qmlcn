@@ -1,0 +1,272 @@
+#!/usr/bin/env python3
+"""qmlcn: copy themeable QML components into your Quickshell config.
+
+  qmlcn init [--dir ui] [--theme neutral]   set up Theme.qml, theme.json, qmldir
+  qmlcn add button card ...  | --all        copy components (and what they need)
+  qmlcn list                                show the components
+  qmlcn theme <name | file.json | globals.css>
+                                            switch theme, or import a shadcn one
+
+The files are copied, not linked: after `add` they are yours to edit.
+"""
+
+import argparse
+import colorsys
+import json
+import math
+import os
+import re
+import shutil
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+REGISTRY = os.path.join(ROOT, "registry")
+THEMES = os.path.join(ROOT, "themes")
+
+TOKENS = [
+    "background", "foreground", "card", "cardForeground", "popover", "popoverForeground",
+    "primary", "primaryForeground", "secondary", "secondaryForeground", "muted",
+    "mutedForeground", "accent", "accentForeground", "destructive",
+    "destructiveForeground", "border", "input", "ring",
+]
+
+
+def load_registry():
+    with open(os.path.join(REGISTRY, "registry.json"), encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def resolve(names, comps):
+    """Names plus everything they depend on, dependencies first."""
+    out = []
+
+    def visit(name, chain):
+        if name not in comps:
+            sys.exit(f"qmlcn: no component named '{name}'. Run `qmlcn list`.")
+        if name in chain:
+            sys.exit(f"qmlcn: dependency cycle: {' -> '.join(chain + [name])}")
+        for dep in comps[name]["dependencies"]:
+            visit(dep, chain + [name])
+        if name not in out:
+            out.append(name)
+
+    for n in names:
+        visit(n, [])
+    return out
+
+
+def copy_file(name, dest_dir, overwrite):
+    src = os.path.join(REGISTRY, "ui", name)
+    dst = os.path.join(dest_dir, name)
+    if os.path.exists(dst) and not overwrite:
+        print(f"  kept     {dst} (exists; --overwrite to replace)")
+        return
+    shutil.copyfile(src, dst)
+    print(f"  wrote    {dst}")
+
+
+def update_qmldir(dest_dir):
+    """Add an entry for every .qml file the qmldir doesn't list yet. Existing
+    lines are kept, so hand-written entries survive."""
+    path = os.path.join(dest_dir, "qmldir")
+    lines = []
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as fh:
+            lines = fh.read().splitlines()
+    listed = {l.split()[-1] for l in lines if l.strip().endswith(".qml")}
+    added = []
+    for f in sorted(os.listdir(dest_dir)):
+        if f.endswith(".qml") and f not in listed:
+            stem = f[:-4]
+            added.append(f"singleton {stem} 1.0 {f}" if stem == "Theme" else f"{stem} 1.0 {f}")
+    if added:
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write("\n".join(lines + added) + "\n")
+
+
+def write_theme(dest_dir, theme):
+    """Write theme.json, keeping the mode the user already picked."""
+    path = os.path.join(dest_dir, "theme.json")
+    if os.path.exists(path):
+        try:
+            with open(path, encoding="utf-8") as fh:
+                theme["mode"] = json.load(fh).get("mode", theme.get("mode", "dark"))
+        except (OSError, ValueError):
+            pass
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(theme, fh, indent=2)
+        fh.write("\n")
+    os.replace(tmp, path)
+    print(f"  wrote    {path} ({theme.get('name', 'theme')})")
+
+
+# ── shadcn globals.css import ───────────────────────────────────
+
+def _num(s, scale=1.0):
+    s = s.strip()
+    if s.endswith("%"):
+        return float(s[:-1]) / 100 * scale
+    if s.endswith("deg"):
+        return float(s[:-3])
+    return float(s)
+
+
+def _hex(r, g, b, a=1.0):
+    c = lambda v: max(0, min(255, round(v * 255)))
+    out = "#%02x%02x%02x" % (c(r), c(g), c(b))
+    return out if a >= 1 else out + "%02x" % c(a)
+
+
+def _srgb(v):
+    return 12.92 * v if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055
+
+
+def css_color(value):
+    """A CSS color as #rrggbb(aa), or None if the format isn't supported."""
+    v = value.strip().rstrip(";").strip()
+    if re.fullmatch(r"#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?", v):
+        return v.lower()
+    if re.fullmatch(r"#[0-9a-fA-F]{3}", v):
+        return "#" + "".join(ch * 2 for ch in v[1:]).lower()
+    m = re.fullmatch(r"(oklch|hsla?|rgba?)\((.*)\)", v)
+    fn, body = (m.group(1), m.group(2)) if m else ("hsl", v)  # bare "0 0% 100%" is shadcn v3 HSL
+    parts = re.split(r"[\s,/]+", body.strip())
+    if len(parts) not in (3, 4):
+        return None
+    try:
+        alpha = _num(parts[3]) if len(parts) == 4 else 1.0
+        if fn == "oklch":
+            L, C, H = _num(parts[0]), _num(parts[1], 0.4), _num(parts[2])
+            a, b = C * math.cos(math.radians(H)), C * math.sin(math.radians(H))
+            l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
+            m_ = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
+            s = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3
+            rgb = (4.0767416621 * l - 3.3077115913 * m_ + 0.2309699292 * s,
+                   -1.2684380046 * l + 2.6097574011 * m_ - 0.3413193965 * s,
+                   -0.0041960863 * l - 0.7034186147 * m_ + 1.7076147010 * s)
+            return _hex(*(_srgb(max(0.0, min(1.0, x))) for x in rgb), alpha)
+        if fn.startswith("hsl"):
+            h, s, l = _num(parts[0]) / 360, _num(parts[1]), _num(parts[2])
+            return _hex(*colorsys.hls_to_rgb(h, l, s), alpha)
+        return _hex(*(_num(p, 255) / 255 for p in parts[:3]), alpha)
+    except ValueError:
+        return None
+
+
+def camel(name):
+    head, *rest = name.split("-")
+    return head + "".join(p.title() for p in rest)
+
+
+def import_css(path):
+    with open(path, encoding="utf-8") as fh:
+        css = re.sub(r"/\*.*?\*/", "", fh.read(), flags=re.S)
+    theme = {"name": os.path.splitext(os.path.basename(path))[0], "dark": {}, "light": {}}
+    found = False
+    for selector, body in re.findall(r"(:root|\.dark)\s*\{([^{}]*)\}", css):
+        scheme = theme["dark" if selector == ".dark" else "light"]
+        for var, value in re.findall(r"--([\w-]+)\s*:\s*([^;]+);", body):
+            key = camel(var)
+            if key in TOKENS:
+                hexval = css_color(value)
+                if hexval:
+                    scheme[key] = hexval
+                    found = True
+                else:
+                    print(f"  skipped  --{var}: {value.strip()} (unsupported color)")
+            elif key == "radius":
+                m = re.fullmatch(r"([\d.]+)(rem|px)", value.strip())
+                if m:
+                    theme["radius"] = round(float(m.group(1)) * (16 if m.group(2) == "rem" else 1), 1)
+            elif key in ("fontSans", "fontMono"):
+                family = value.split(",")[0].strip().strip("'\"")
+                theme.setdefault("font", {})[key[4:].lower()] = family
+    if not found:
+        sys.exit(f"qmlcn: no shadcn color variables found in {path}")
+    return theme
+
+
+def load_theme(arg):
+    if arg.endswith(".css"):
+        return import_css(arg)
+    path = arg if arg.endswith(".json") else os.path.join(THEMES, arg + ".json")
+    if not os.path.isfile(path):
+        names = ", ".join(sorted(f[:-5] for f in os.listdir(THEMES) if f.endswith(".json")))
+        sys.exit(f"qmlcn: no theme '{arg}'. Bundled: {names}; or pass a .json or globals.css")
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+# ── commands ────────────────────────────────────────────────────
+
+def cmd_init(args):
+    os.makedirs(args.dir, exist_ok=True)
+    reg = load_registry()
+    for f in reg["base"]:
+        copy_file(f, args.dir, args.overwrite)
+    if args.overwrite or not os.path.exists(os.path.join(args.dir, "theme.json")):
+        write_theme(args.dir, load_theme(args.theme))
+    update_qmldir(args.dir)
+    print(f'\nReady. In your QML: import "{os.path.relpath(args.dir)}"  then  qmlcn add button')
+
+
+def cmd_add(args):
+    if not os.path.exists(os.path.join(args.dir, "Theme.qml")):
+        sys.exit(f"qmlcn: {args.dir} has no Theme.qml. Run `qmlcn init --dir {args.dir}` first.")
+    comps = load_registry()["components"]
+    names = sorted(comps) if args.all else args.names
+    if not names:
+        sys.exit("qmlcn: name a component, or pass --all")
+    for name in resolve(names, comps):
+        for f in comps[name]["files"]:
+            copy_file(f, args.dir, args.overwrite)
+    update_qmldir(args.dir)
+
+
+def cmd_list(args):
+    comps = load_registry()["components"]
+    width = max(map(len, comps))
+    for name, c in comps.items():
+        deps = f"  (needs {', '.join(c['dependencies'])})" if c["dependencies"] else ""
+        print(f"{name:<{width}}  {c['description']}{deps}")
+
+
+def cmd_theme(args):
+    if not os.path.isdir(args.dir):
+        sys.exit(f"qmlcn: no {args.dir} folder. Run `qmlcn init` first.")
+    write_theme(args.dir, load_theme(args.source))
+
+
+def main():
+    p = argparse.ArgumentParser(prog="qmlcn", description=__doc__,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    s = sub.add_parser("init", help="set up the theme in a folder")
+    s.add_argument("--dir", default="ui")
+    s.add_argument("--theme", default="neutral")
+    s.add_argument("--overwrite", action="store_true")
+    s.set_defaults(fn=cmd_init)
+
+    s = sub.add_parser("add", help="copy components into the folder")
+    s.add_argument("names", nargs="*")
+    s.add_argument("--all", action="store_true")
+    s.add_argument("--dir", default="ui")
+    s.add_argument("--overwrite", action="store_true")
+    s.set_defaults(fn=cmd_add)
+
+    s = sub.add_parser("list", help="show the components")
+    s.set_defaults(fn=cmd_list)
+
+    s = sub.add_parser("theme", help="switch theme, or import a shadcn globals.css")
+    s.add_argument("source")
+    s.add_argument("--dir", default="ui")
+    s.set_defaults(fn=cmd_theme)
+
+    args = p.parse_args()
+    args.fn(args)
+
+
+if __name__ == "__main__":
+    main()

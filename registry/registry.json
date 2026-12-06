@@ -1,0 +1,127 @@
+{
+  "base": [
+    "Theme.qml"
+  ],
+  "components": {
+    "badge": {
+      "files": [
+        "Badge.qml"
+      ],
+      "dependencies": [],
+      "description": "Small status label"
+    },
+    "button": {
+      "files": [
+        "Button.qml"
+      ],
+      "dependencies": [
+        "focus-ring"
+      ],
+      "description": "Six variants, four sizes"
+    },
+    "card": {
+      "files": [
+        "Card.qml"
+      ],
+      "dependencies": [],
+      "description": "Titled container with content and footer"
+    },
+    "checkbox": {
+      "files": [
+        "Checkbox.qml"
+      ],
+      "dependencies": [
+        "focus-ring"
+      ],
+      "description": "Checked, unchecked and partial"
+    },
+    "dialog": {
+      "files": [
+        "Dialog.qml"
+      ],
+      "dependencies": [],
+      "description": "Modal with title, description and actions"
+    },
+    "focus-ring": {
+      "files": [
+        "FocusRing.qml"
+      ],
+      "dependencies": [],
+      "description": "Keyboard-focus halo shared by the controls"
+    },
+    "input": {
+      "files": [
+        "Input.qml"
+      ],
+      "dependencies": [
+        "focus-ring"
+      ],
+      "description": "Single-line text field"
+    },
+    "label": {
+      "files": [
+        "Label.qml"
+      ],
+      "dependencies": [],
+      "description": "Text in the theme's face, normal or muted"
+    },
+    "progress": {
+      "files": [
+        "Progress.qml"
+      ],
+      "dependencies": [],
+      "description": "Determinate or indeterminate bar"
+    },
+    "select": {
+      "files": [
+        "Select.qml"
+      ],
+      "dependencies": [
+        "focus-ring"
+      ],
+      "description": "Dropdown picker"
+    },
+    "separator": {
+      "files": [
+        "Separator.qml"
+      ],
+      "dependencies": [],
+      "description": "1px horizontal or vertical rule"
+    },
+    "slider": {
+      "files": [
+        "Slider.qml"
+      ],
+      "dependencies": [
+        "focus-ring"
+      ],
+      "description": "Range slider"
+    },
+    "switch": {
+      "files": [
+        "Switch.qml"
+      ],
+      "dependencies": [
+        "focus-ring"
+      ],
+      "description": "On/off toggle"
+    },
+    "tabs": {
+      "files": [
+        "Tabs.qml",
+        "TabsTrigger.qml"
+      ],
+      "dependencies": [
+        "focus-ring"
+      ],
+      "description": "Segmented tab bar"
+    },
+    "tooltip": {
+      "files": [
+        "Tooltip.qml"
+      ],
+      "dependencies": [],
+      "description": "Hover hint"
+    }
+  }
+}
