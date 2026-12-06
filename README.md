@@ -1,21 +1,38 @@
 # qmlcn
 
-shadcn/ui-style components for [Quickshell](https://quickshell.org) and QML.
+**shadcn/ui for [Quickshell](https://quickshell.org).** Good-looking, themeable
+QML components that you copy into your config and own.
 
-Not a library you depend on. `qmlcn add button` copies `Button.qml` into your
-config, and from then on it's your code: change the padding, add a variant,
-delete what you don't use. Every component reads its colors, radius and fonts
-from one `Theme` singleton that uses shadcn's token names, so **any shadcn
-theme works**, including ones exported from theme generators as `globals.css`.
+![The qmlcn gallery](docs/gallery.png)
 
-## Use
+qmlcn is not a library you depend on. `qmlcn add button` copies `Button.qml`
+into your config, and from then on it's your code: change the padding, add a
+variant, delete what you don't use. There's nothing to update and no upstream
+to fight.
+
+- **Any shadcn theme works.** Components use shadcn's token names
+  (`background`, `primary`, `mutedForeground`, `ring`, `radius`…), so you can
+  paste a `globals.css` from any shadcn theme generator and get the same look.
+- **Real behavior, not just looks.** Keyboard, focus, popups and accessibility
+  come from Qt Quick Templates, the way shadcn builds on Radix. qmlcn only
+  supplies the styling.
+- **Light and dark, live.** Change the theme file and the shell restyles as
+  you watch. Switch modes or whole themes at runtime.
+- **No dependencies.** The CLI is a single Python script that uses only the
+  standard library.
+
+## Quick start
+
+You need [Quickshell](https://quickshell.org) and Python 3.
 
 ```sh
-git clone <this repo> ~/src/qmlcn
+git clone https://github.com/sudarshanmg/qmlcn ~/src/qmlcn
 cd ~/.config/quickshell
-~/src/qmlcn/bin/qmlcn init                      # ui/Theme.qml, ui/theme.json, ui/qmldir
-~/src/qmlcn/bin/qmlcn add button card switch    # dependencies come along
+~/src/qmlcn/bin/qmlcn init                     # ui/Theme.qml, ui/theme.json, ui/qmldir
+~/src/qmlcn/bin/qmlcn add button card switch   # dependencies come along
 ```
+
+Then use the components in your QML:
 
 ```qml
 import "ui"
@@ -28,49 +45,90 @@ Card {
 }
 ```
 
-See every component running: `examples/gallery/run.sh`.
+To see every component running at once:
+
+```sh
+~/src/qmlcn/examples/gallery/run.sh
+```
+
+## CLI
+
+```text
+qmlcn init [--dir ui] [--theme neutral]   set up Theme.qml, theme.json and qmldir
+qmlcn add button card ...  | --all        copy components and what they need
+qmlcn list                                show the components
+qmlcn theme <name | file.json | globals.css>
+                                          switch theme, or import a shadcn one
+```
+
+`add` never replaces a file you already have unless you pass `--overwrite`,
+so your edits are safe. The `qmldir` file is only ever added to: your own
+entries are kept.
 
 ## Components
 
-| Name | |
+| Name | What you get |
 |---|---|
 | `badge` | default, secondary, outline, destructive |
 | `button` | default, secondary, outline, ghost, destructive, link; sizes sm, default, lg, icon |
 | `card` | title, description, content, footer |
 | `checkbox` | checked, unchecked, partial |
 | `dialog` | modal with title, description and action buttons |
-| `input` | text field with placeholder and `invalid` state |
+| `input` | text field with placeholder and an `invalid` state |
 | `label` | themed text, normal or `muted` |
 | `progress` | determinate or `indeterminate` |
-| `select` | dropdown (a ComboBox, so `model`, `textRole`, `currentIndex` work as usual) |
+| `select` | dropdown (a ComboBox, so `model`, `textRole` and `currentIndex` work as usual) |
 | `separator` | horizontal or vertical rule |
-| `slider` | |
-| `switch` | |
+| `slider` | range slider |
+| `switch` | on/off toggle |
 | `tabs` | `Tabs` + `TabsTrigger`; pair with a `StackLayout` |
-| `tooltip` | |
+| `tooltip` | hover hint |
 
-`qmlcn list` prints the same, with dependencies. Behavior (keyboard, focus,
-accessibility, popups) comes from Qt Quick Templates, the way shadcn builds on
-Radix; qmlcn only supplies the look.
+`qmlcn list` prints the same list, with dependencies.
 
-## Themes
+## Theming
 
-`ui/theme.json` holds both schemes plus radius and fonts. Edit it and the UI
-updates live.
+Your theme lives in `ui/theme.json`: both color schemes, plus radius and
+fonts. Edit it and the UI updates live.
 
 ```sh
-qmlcn theme editorial-mono        # a bundled theme (see themes/)
-qmlcn theme ./globals.css         # import a shadcn theme: oklch, hsl, hex all work
+qmlcn theme editorial-mono   # a bundled theme (neutral, editorial-mono)
+qmlcn theme ./globals.css    # import a shadcn theme: oklch, hsl and hex all work
 ```
 
-Switch at runtime with `Theme.mode = "light"` or `Theme.toggleMode()`, or
-assign a whole theme object to `Theme.source`. Tokens: `Theme.background`,
-`foreground`, `card`, `popover`, `primary`, `secondary`, `muted`, `accent`,
-`destructive` (each with a `…Foreground`), `border`, `input`, `ring`;
-`radiusSm/Md/Lg/Xl`; `fontSans`, `fontMono`; `textXs`…`text2xl`;
-`space(n)` (4px grid); `duration*`, and `reduceMotion` to turn animation off.
+From QML:
 
-## Adding a component
+```qml
+Theme.mode = "light"          // or "dark"
+Theme.toggleMode()
+Theme.source = myThemeObject  // swap the whole theme at runtime
+Theme.reduceMotion = true     // turn animation off
+```
 
-Put the file in `registry/ui/` and an entry in `registry/registry.json`
-(`files`, `dependencies`, `description`), then add it to the gallery.
+Every component reads these tokens from the `Theme` singleton, and so can your
+own QML:
+
+- **Colors:** `background`, `foreground`, `card`, `popover`, `primary`,
+  `secondary`, `muted`, `accent`, `destructive` (each with a matching
+  `…Foreground`), `border`, `input`, `ring`
+- **Radius:** `radiusSm`, `radiusMd`, `radiusLg`, `radiusXl`
+- **Type:** `fontSans`, `fontMono`, `textXs` … `text2xl`
+- **Spacing and motion:** `space(n)` (a 4px grid), `duration*`
+
+Tokens missing from a theme fall back to shadcn's neutral values.
+
+## Contributing a component
+
+1. Add the file to `registry/ui/`. Base it on a `QtQuick.Templates` control and
+   read every color and size from `Theme`.
+2. Add an entry to `registry/registry.json` with its `files`, `dependencies`
+   and `description`.
+3. Show it in `examples/gallery/shell.qml`, then run `examples/gallery/run.sh`
+   and check that it starts with no warnings.
+
+Templates give controls no size of their own, so every component must set
+`implicitWidth` and `implicitHeight`.
+
+## License
+
+[MIT](LICENSE)
