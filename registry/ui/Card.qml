@@ -15,16 +15,22 @@ Rectangle {
     default property alias content: body.data
     property alias footer: footerRow.data
 
-    implicitWidth: column.implicitWidth + padding * 2
+    implicitWidth: Math.max(column.implicitWidth, footerRow.implicitWidth) + padding * 2
     implicitHeight: column.implicitHeight + padding * 2
+                    + (footerRow.visible ? footerRow.implicitHeight + column.spacing : 0)
     radius: Theme.radiusXl
     color: Theme.card
     border.width: 1
     border.color: Theme.border
 
+    // Header and content keep their natural height at the top; when the card
+    // is stretched (e.g. to match a taller neighbour) the footer stays on the
+    // bottom edge and the extra space sits between them.
     ColumnLayout {
         id: column
-        anchors.fill: parent
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
         anchors.margins: card.padding
         spacing: 16
 
@@ -58,16 +64,14 @@ Rectangle {
             spacing: 12
             Layout.fillWidth: true
         }
+    }
 
-        // Packs header and content to the top when the card is stretched,
-        // and keeps the footer on the bottom edge.
-        Item { Layout.fillHeight: true; Layout.topMargin: -column.spacing }
-
-        RowLayout {
-            id: footerRow
-            visible: children.length > 0
-            spacing: 8
-            Layout.alignment: Qt.AlignRight
-        }
+    RowLayout {
+        id: footerRow
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.margins: card.padding
+        visible: children.length > 0
+        spacing: 8
     }
 }

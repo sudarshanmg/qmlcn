@@ -103,19 +103,32 @@ ShellRoot {
                     }
 
                     Card {
-                        title: "Badge"
-                        description: "Status at a glance."
+                        title: "Toolbar"
+                        description: "Toggles, toggle groups and key hints."
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         Layout.preferredWidth: 1
                         Layout.minimumWidth: 0
                         Flow {
-                            spacing: 6
+                            spacing: 12
                             Layout.fillWidth: true
-                            Badge { text: "Default" }
-                            Badge { text: "Secondary"; variant: "secondary" }
-                            Badge { text: "Outline"; variant: "outline" }
-                            Badge { text: "Destructive"; variant: "destructive" }
+                            ToggleGroup {
+                                exclusive: false
+                                Toggle { text: "B"; font.bold: true; checked: true }
+                                Toggle { text: "I" }
+                                Toggle { text: "U" }
+                            }
+                            ToggleGroup {
+                                Toggle { text: "Left"; variant: "outline"; checked: true }
+                                Toggle { text: "Center"; variant: "outline" }
+                                Toggle { text: "Right"; variant: "outline" }
+                            }
+                        }
+                        RowLayout {
+                            spacing: 4
+                            Label { text: "Search with"; muted: true }
+                            Kbd { text: "Ctrl" }
+                            Kbd { text: "K" }
                         }
                     }
 
@@ -181,7 +194,6 @@ ShellRoot {
                         StackLayout {
                             currentIndex: tabs.currentIndex
                             Layout.fillWidth: true
-                            Layout.preferredHeight: 80
                             Label { text: "Name, avatar and the email notifications go to."; muted: true }
                             Label { text: "Change it here. You'll be logged out of other devices."; muted: true }
                             RowLayout {
@@ -193,38 +205,46 @@ ShellRoot {
                     }
 
                     Card {
-                        title: "Toolbar"
-                        description: "Toggles, toggle groups and key hints."
+                        title: "Scroll area"
+                        description: "Thin scrollbars that show while you scroll."
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        Layout.preferredWidth: 1
+                        Layout.minimumWidth: 0
+                        ScrollArea {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 80
+                            Column {
+                                spacing: 8
+                                Repeater {
+                                    model: ["v1.2.0", "v1.1.3", "v1.1.2", "v1.1.1", "v1.1.0", "v1.0.2",
+                                            "v1.0.1", "v1.0.0", "v0.9.0", "v0.8.1", "v0.8.0", "v0.7.0"]
+                                    Label { required property string modelData; text: modelData; font.family: Theme.fontMono }
+                                }
+                            }
+                        }
+                    }
+
+                    Card {
+                        title: "Badge"
+                        description: "Status at a glance."
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         Layout.preferredWidth: 1
                         Layout.minimumWidth: 0
                         Flow {
-                            spacing: 12
+                            spacing: 6
                             Layout.fillWidth: true
-                            ToggleGroup {
-                                exclusive: false
-                                Toggle { text: "B"; font.bold: true; checked: true }
-                                Toggle { text: "I" }
-                                Toggle { text: "U" }
-                            }
-                            ToggleGroup {
-                                Toggle { text: "Left"; variant: "outline"; checked: true }
-                                Toggle { text: "Center"; variant: "outline" }
-                                Toggle { text: "Right"; variant: "outline" }
-                            }
-                        }
-                        RowLayout {
-                            spacing: 4
-                            Label { text: "Search with"; muted: true }
-                            Kbd { text: "Ctrl" }
-                            Kbd { text: "K" }
+                            Badge { text: "Default" }
+                            Badge { text: "Secondary"; variant: "secondary" }
+                            Badge { text: "Outline"; variant: "outline" }
+                            Badge { text: "Destructive"; variant: "destructive" }
                         }
                     }
 
                     Card {
                         title: "People"
-                        description: "Avatars, with initials until the picture loads."
+                        description: "Initials until the picture loads."
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         Layout.preferredWidth: 1
@@ -273,27 +293,6 @@ ShellRoot {
                                         Input { text: "100%"; Layout.preferredWidth: 220 }
                                         Input { text: "25px"; Layout.preferredWidth: 220 }
                                     }
-                                }
-                            }
-                        }
-                    }
-
-                    Card {
-                        title: "Scroll area"
-                        description: "Thin scrollbars that show while you scroll."
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        Layout.preferredWidth: 1
-                        Layout.minimumWidth: 0
-                        ScrollArea {
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: 140
-                            Column {
-                                spacing: 8
-                                Repeater {
-                                    model: ["v1.2.0", "v1.1.3", "v1.1.2", "v1.1.1", "v1.1.0", "v1.0.2",
-                                            "v1.0.1", "v1.0.0", "v0.9.0", "v0.8.1", "v0.8.0", "v0.7.0"]
-                                    Label { required property string modelData; text: modelData; font.family: Theme.fontMono }
                                 }
                             }
                         }
