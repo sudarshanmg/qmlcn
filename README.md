@@ -4,6 +4,9 @@
 Linux, Windows and macOS, touch panels, and [Quickshell](https://quickshell.org)
 shells. You copy them into your project and own them.
 
+**[Docs and live playground →](https://qmlcn.vercel.app)** Preview every
+component, tune its properties, copy the QML, or build a theme.
+
 ![The qmlcn gallery](docs/gallery.png)
 
 qmlcn is not a library you depend on. `qmlcn add button` copies `Button.qml`
