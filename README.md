@@ -23,13 +23,17 @@ to fight.
 
 ## Quick start
 
-You need [Quickshell](https://quickshell.org) and Python 3.
+You need [Quickshell](https://quickshell.org) and Python 3. The CLI is one
+file. On its own it fetches components from this repo, so there's nothing to
+clone:
 
 ```sh
-git clone https://github.com/sudarshanmg/qmlcn ~/src/qmlcn
+curl -fsSL https://raw.githubusercontent.com/sudarshanmg/qmlcn/main/bin/qmlcn \
+  -o ~/.local/bin/qmlcn && chmod +x ~/.local/bin/qmlcn
+
 cd ~/.config/quickshell
-~/src/qmlcn/bin/qmlcn init                     # ui/Theme.qml, ui/theme.json, ui/qmldir
-~/src/qmlcn/bin/qmlcn add button card switch   # dependencies come along
+qmlcn init                     # ui/Theme.qml, ui/theme.json, ui/qmldir
+qmlcn add button card switch   # dependencies come along
 ```
 
 Then use the components in your QML:
@@ -45,10 +49,10 @@ Card {
 }
 ```
 
-To see every component running at once:
+To see every component running at once, clone the repo and run the gallery:
 
 ```sh
-~/src/qmlcn/examples/gallery/run.sh
+git clone https://github.com/sudarshanmg/qmlcn && qmlcn/examples/gallery/run.sh
 ```
 
 ## CLI
@@ -64,6 +68,9 @@ qmlcn theme <name | file.json | globals.css>
 `add` never replaces a file you already have unless you pass `--overwrite`,
 so your edits are safe. The `qmldir` file is only ever added to: your own
 entries are kept.
+
+Run from a clone, the CLI uses that clone's files instead of GitHub. To use a
+fork or a local folder, set `QMLCN_REGISTRY` to a URL or path.
 
 ## Components
 

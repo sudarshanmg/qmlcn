@@ -1,4 +1,8 @@
 {
+  "themes": [
+    "neutral",
+    "editorial-mono"
+  ],
   "base": [
     "Theme.qml"
   ],
