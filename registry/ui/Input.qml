@@ -9,7 +9,7 @@ T.TextField {
 
     property bool invalid: false
     property real  radius: Theme.radiusMd
-    property color backgroundColor: Theme.dark ? Theme.alpha(Theme.input, 0.3) : "transparent"
+    property color backgroundColor: Theme.field
     property color borderColor: Theme.input
     property color focusColor: Theme.ring
     property real  borderWidth: Theme.borderWidth

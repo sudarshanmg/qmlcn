@@ -2,17 +2,20 @@ import QtQuick
 import QtQuick.Templates as T
 
 // One tab of a Tabs bar.
-// Overridable: radius, checkedColor, foregroundColor, checkedForegroundColor.
+// Overridable: indicatorColor (the bar under the current tab), indicatorHeight,
+// foregroundColor, checkedForegroundColor, hoverColor, radius.
 T.TabButton {
     id: control
 
-    property real  radius: Theme.radiusMd
-    property color checkedColor: Theme.dark ? Theme.alpha(Theme.input, 0.3) : Theme.background
+    property color indicatorColor: Theme.primary
+    property real  indicatorHeight: 2
     property color foregroundColor: Theme.mutedForeground
     property color checkedForegroundColor: Theme.foreground
+    property color hoverColor: Theme.alpha(Theme.accent, 0.6)
+    property real  radius: Theme.radiusSm
 
     implicitWidth: implicitContentWidth + leftPadding + rightPadding
-    implicitHeight: Theme.controlHeight - 6
+    implicitHeight: Theme.controlHeight + 4
     leftPadding: Theme.controlPadding
     rightPadding: Theme.controlPadding
     hoverEnabled: true
@@ -21,19 +24,32 @@ T.TabButton {
         text: control.text
         font.family: Theme.fontSans
         font.pixelSize: Theme.textSm
-        font.weight: Theme.fontWeight
+        font.weight: control.checked ? Font.DemiBold : Theme.fontWeight
         color: control.checked || control.hovered ? control.checkedForegroundColor : control.foregroundColor
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }
 
-    background: Rectangle {
-        radius: control.radius
-        color: control.checked ? control.checkedColor : "transparent"
-        border.width: control.checked && Theme.dark ? Theme.borderWidth : 0
-        border.color: Theme.input
-        Behavior on color { ColorAnimation { duration: Theme.durationFast } }
-
-        FocusRing { shown: control.visualFocus; controlRadius: parent.radius }
+    background: Item {
+        Rectangle {
+            anchors.fill: parent
+            anchors.bottomMargin: 4
+            anchors.topMargin: 2
+            radius: control.radius
+            color: control.hovered && !control.checked ? control.hoverColor : "transparent"
+            FocusRing { shown: control.visualFocus; controlRadius: parent.radius }
+        }
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.leftMargin: 4
+            anchors.rightMargin: 4
+            height: control.indicatorHeight
+            radius: height / 2
+            color: control.indicatorColor
+            opacity: control.checked ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: Theme.durationFast } }
+        }
     }
 }

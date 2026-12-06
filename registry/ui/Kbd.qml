@@ -2,6 +2,7 @@ import QtQuick
 
 // A key, as in a shortcut hint.
 //   Row { spacing: 4; Kbd { text: "Ctrl" } Kbd { text: "K" } }
+// Drawn as a keycap: a face with a heavier bottom edge.
 // color, radius and border.* override directly; foregroundColor sets the text.
 Rectangle {
     id: kbd
@@ -14,7 +15,20 @@ Rectangle {
     radius: Theme.radiusSm
     Accessible.role: Accessible.StaticText
     Accessible.name: text
-    color: Theme.muted
+    color: Theme.secondary
+    border.width: Theme.borderWidth
+    border.color: Theme.input
+
+    // The keycap's lower lip.
+    Rectangle {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.margins: kbd.border.width
+        height: 1
+        radius: kbd.radius
+        color: Theme.input
+    }
 
     Text {
         id: label

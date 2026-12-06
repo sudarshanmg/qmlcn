@@ -37,7 +37,7 @@ Item {
                     Layout.fillWidth: true
                     Label { text: "qmlcn"; size: Theme.text2xl; font.weight: Font.Bold }
                     Label {
-                        text: "shadcn-style components for Qt Quick desktop apps. Copy them in, then they're yours."
+                        text: "The design system for Qt Quick. Copy the components in, then they're yours."
                         muted: true
                         Layout.fillWidth: true
                     }
@@ -68,7 +68,7 @@ Item {
 
                 Card {
                     title: "Button"
-                    description: "Six variants, four sizes."
+                    description: "Push buttons, a default action, and flat ones for toolbars."
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     Layout.preferredWidth: 1
@@ -77,7 +77,8 @@ Item {
                     Flow {
                         spacing: 8
                         Layout.fillWidth: true
-                        Button { text: "Default" }
+                        Button { text: "Push" }
+                        Button { text: "Primary"; variant: "primary" }
                         Button { text: "Secondary"; variant: "secondary" }
                         Button { text: "Outline"; variant: "outline" }
                         Button { text: "Ghost"; variant: "ghost" }
@@ -87,14 +88,13 @@ Item {
                     Flow {
                         spacing: 8
                         Layout.fillWidth: true
-                        Button { text: "Small"; size: "sm"; variant: "outline" }
-                        Button { text: "Large"; size: "lg"; variant: "outline" }
-                        Button { text: "+"; size: "icon"; variant: "secondary" }
+                        Button { text: "Small"; size: "sm" }
+                        Button { text: "Large"; size: "lg" }
+                        Button { text: "+"; size: "icon"; variant: "ghost" }
                         Button { text: "Disabled"; enabled: false }
                         Button {
                             id: tipButton
                             text: "Hover me"
-                            variant: "outline"
                             Tooltip { text: "Tooltips follow the theme too"; visible: tipButton.hovered }
                         }
                     }
@@ -290,7 +290,6 @@ Item {
                         spacing: 8
                         Button {
                             text: "Actions"
-                            variant: "outline"
                             onClicked: actions.open()
                             Menu {
                                 id: actions
@@ -304,7 +303,6 @@ Item {
                         }
                         Button {
                             text: "Dimensions"
-                            variant: "outline"
                             onClicked: dims.open()
                             Popover {
                                 id: dims
@@ -328,7 +326,7 @@ Item {
         title: "Log out?"
         description: "Apps you have open will be closed. Unsaved work is lost."
         actions: [
-            Button { text: "Cancel"; variant: "outline"; onClicked: logout.reject() },
+            Button { text: "Cancel"; onClicked: logout.reject() },
             Button { text: "Log out"; variant: "destructive"; onClicked: logout.accept() }
         ]
     }

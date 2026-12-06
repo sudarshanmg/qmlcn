@@ -2,17 +2,18 @@ import QtQuick
 import QtQuick.Templates as T
 
 // Switch { text: "Wi-Fi"; checked: true; onToggled: ... }
+// An accent track when on, and a white knob with a soft edge either way.
 // Overridable: checkedColor, trackColor, knobColor, checkedKnobColor,
 // trackWidth, trackHeight, foregroundColor (label).
 T.Switch {
     id: control
 
     property color checkedColor: Theme.primary
-    property color trackColor: Theme.dark ? Theme.alpha(Theme.input, 0.8) : Theme.input
-    property color knobColor: Theme.dark ? Theme.foreground : Theme.background
-    property color checkedKnobColor: Theme.dark ? Theme.primaryForeground : Theme.background
-    property real  trackWidth: Theme.indicatorSize * 2
-    property real  trackHeight: Theme.indicatorSize + 2
+    property color trackColor: Theme.track
+    property color knobColor: "#ffffff"
+    property color checkedKnobColor: "#ffffff"
+    property real  trackWidth: Math.round(Theme.indicatorSize * 2.25)
+    property real  trackHeight: Theme.indicatorSize + 4
     property color foregroundColor: Theme.foreground
 
     implicitWidth: implicitIndicatorWidth + (text ? spacing + implicitContentWidth : 0)
@@ -36,6 +37,8 @@ T.Switch {
             y: 2
             x: control.checked ? parent.width - width - 2 : 2
             color: control.checked ? control.checkedKnobColor : control.knobColor
+            border.width: 1
+            border.color: Theme.alpha("#000000", 0.12)
             Behavior on x { NumberAnimation { duration: Theme.duration; easing.type: Theme.easing } }
         }
 

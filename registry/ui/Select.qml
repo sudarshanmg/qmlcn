@@ -3,24 +3,27 @@ import QtQuick.Templates as T
 
 // Select { model: ["Light", "Dark", "System"]; onActivated: i => ... }
 // With objects, set textRole (and valueRole) as with any ComboBox.
+// Looks like a push button with an up/down chevron; the open list highlights
+// in the accent color and marks the current item on the left.
 // Overridable: radius, backgroundColor, foregroundColor, borderColor,
-// borderWidth, popupColor, highlightColor, shadow.
+// borderWidth, popupColor, highlightColor, highlightedTextColor, shadow.
 T.ComboBox {
     id: control
 
     property real  radius: Theme.radiusMd
-    property color backgroundColor: Theme.dark ? Theme.alpha(Theme.input, 0.3) : "transparent"
+    property color backgroundColor: Theme.secondary
     property color foregroundColor: Theme.foreground
     property color borderColor: Theme.input
     property real  borderWidth: Theme.borderWidth
     property color popupColor: Theme.surface(Theme.popover)
-    property color highlightColor: Theme.accent
+    property color highlightColor: Theme.primary
+    property color highlightedTextColor: Theme.primaryForeground
     property bool  shadow: Theme.shadowEnabled
 
     implicitWidth: 180
     implicitHeight: Theme.controlHeight
     leftPadding: Theme.controlPadding
-    rightPadding: Theme.controlPadding + 20
+    rightPadding: Theme.controlPadding + 18
     font.family: Theme.fontSans
     font.pixelSize: Theme.textSm
     opacity: enabled ? 1 : 0.5
@@ -34,21 +37,36 @@ T.ComboBox {
         elide: Text.ElideRight
     }
 
-    indicator: Text {
-        x: control.width - width - Theme.controlPadding
+    // Up/down chevrons, the desktop sign for "pick one of a list".
+    indicator: Column {
+        x: control.width - width - Theme.controlPadding + 2
         y: (control.height - height) / 2
-        text: "⌄"
-        font.pixelSize: Theme.textSm
-        color: Theme.mutedForeground
-        rotation: control.popup.visible ? 180 : 0
-        Behavior on rotation { NumberAnimation { duration: Theme.durationFast; easing.type: Theme.easing } }
+        spacing: -Math.round(Theme.textXs * 0.45)
+        Repeater {
+            model: ["⌃", "⌄"]
+            Text {
+                required property string modelData
+                text: modelData
+                font.pixelSize: Theme.textXs
+                color: Theme.mutedForeground
+                height: Math.round(Theme.textXs * 0.9)
+            }
+        }
     }
+
+    readonly property color _fill: control.down || control.popup.visible
+                                   ? Qt.tint(backgroundColor, Qt.rgba(0, 0, 0, 0.1))
+                                   : control.hovered ? Qt.tint(backgroundColor, Theme.dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0, 0, 0, 0.03))
+                                   : backgroundColor
 
     background: Rectangle {
         radius: control.radius
-        color: control.hovered && Theme.dark ? Theme.alpha(Theme.input, 0.5) : control.backgroundColor
         border.width: control.borderWidth
-        border.color: control.visualFocus ? Theme.ring : control.borderColor
+        border.color: control.borderColor
+        gradient: Gradient {
+            GradientStop { position: 0; color: Theme.faceTop(control._fill) }
+            GradientStop { position: 1; color: Theme.faceBottom(control._fill) }
+        }
 
         FocusRing { shown: control.visualFocus; controlRadius: parent.radius }
     }
@@ -60,7 +78,7 @@ T.ComboBox {
 
         width: ListView.view.width
         implicitHeight: Theme.rowHeight
-        leftPadding: 8
+        leftPadding: 24
         rightPadding: 8
         hoverEnabled: true
         highlighted: control.highlightedIndex === index
@@ -68,7 +86,7 @@ T.ComboBox {
         contentItem: Text {
             text: item.model[control.textRole] !== undefined ? item.model[control.textRole] : item.model.modelData
             font: control.font
-            color: item.highlighted ? Theme.accentForeground : Theme.popoverForeground
+            color: item.highlighted ? control.highlightedTextColor : Theme.popoverForeground
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
@@ -78,13 +96,12 @@ T.ComboBox {
         }
 
         Text {
-            anchors.right: parent.right
-            anchors.rightMargin: 8
+            x: 7
             anchors.verticalCenter: parent.verticalCenter
             visible: control.currentIndex === item.index
             text: "✓"
             font.pixelSize: Theme.textSm
-            color: Theme.popoverForeground
+            color: item.highlighted ? control.highlightedTextColor : Theme.popoverForeground
         }
     }
 

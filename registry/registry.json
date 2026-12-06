@@ -29,7 +29,7 @@
       "dependencies": [
         "focus-ring"
       ],
-      "description": "Six variants, four sizes"
+      "description": "Push, primary, destructive and flat variants; four sizes"
     },
     "card": {
       "files": [
@@ -172,7 +172,7 @@
       "dependencies": [
         "focus-ring"
       ],
-      "description": "Segmented tab bar"
+      "description": "Tab bar with an accent underline"
     },
     "toggle": {
       "files": [

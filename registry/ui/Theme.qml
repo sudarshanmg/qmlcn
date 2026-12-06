@@ -5,10 +5,12 @@ import "theme.mjs" as ThemeFile
 // Design tokens for every qmlcn component. Plain Qt Quick: works in any QML
 // app (qml runtime, CMake/qt_add_qml_module, Quickshell, embedded).
 //
-// Colors come from theme.mjs beside this file and use shadcn's token names,
-// so a theme made for shadcn/ui (or imported from a globals.css with
-// `qmlcn theme`) works unchanged. Sizes and type are desktop-native: text
-// follows the system UI font, and `density` scales every control.
+// Colors come from theme.mjs beside this file. The token names (background,
+// primary, mutedForeground, ring…) are the ones CSS design tokens commonly
+// use, so `qmlcn theme globals.css` can import a web palette. The look is
+// desktop-native: `primary` is the accent (default actions, selection,
+// checked controls, focus), push buttons are raised, popups cast shadows,
+// text follows the system UI font, and `density` scales every control.
 // Edit this file to add tokens of your own. You own it.
 QtObject {
     id: root
@@ -30,29 +32,33 @@ QtObject {
     // Collapses every duration to 0 for people who want no animation.
     property bool reduceMotion: false
 
-    // Used for any color the theme leaves out (shadcn "neutral").
+    // Used for any color the theme leaves out (the bundled "neutral").
+    //   background: window      card: panels      popover: menus, popups
+    //   primary: the accent     secondary: push-button face
+    //   muted: quiet fills      accent: hover fill on flat controls
+    //   input: control borders  ring: focus
     readonly property var _fallback: ({
         dark: {
-            background: "#0a0a0a", foreground: "#fafafa",
-            card: "#171717", cardForeground: "#fafafa",
-            popover: "#171717", popoverForeground: "#fafafa",
-            primary: "#e5e5e5", primaryForeground: "#171717",
-            secondary: "#262626", secondaryForeground: "#fafafa",
-            muted: "#262626", mutedForeground: "#a1a1a1",
-            accent: "#262626", accentForeground: "#fafafa",
-            destructive: "#ff6467", destructiveForeground: "#fafafa",
-            border: "#ffffff1a", input: "#ffffff26", ring: "#737373"
+            background: "#1f2023", foreground: "#ececee",
+            card: "#26272b", cardForeground: "#ececee",
+            popover: "#2b2c31", popoverForeground: "#ececee",
+            primary: "#3b82f6", primaryForeground: "#ffffff",
+            secondary: "#36373c", secondaryForeground: "#ececee",
+            muted: "#2e2f34", mutedForeground: "#9d9fa6",
+            accent: "#393a40", accentForeground: "#ffffff",
+            destructive: "#ef4444", destructiveForeground: "#ffffff",
+            border: "#ffffff17", input: "#ffffff24", ring: "#3b82f6"
         },
         light: {
-            background: "#ffffff", foreground: "#0a0a0a",
-            card: "#ffffff", cardForeground: "#0a0a0a",
-            popover: "#ffffff", popoverForeground: "#0a0a0a",
-            primary: "#171717", primaryForeground: "#fafafa",
-            secondary: "#f5f5f5", secondaryForeground: "#171717",
-            muted: "#f5f5f5", mutedForeground: "#737373",
-            accent: "#f5f5f5", accentForeground: "#171717",
-            destructive: "#e7000b", destructiveForeground: "#fafafa",
-            border: "#e5e5e5", input: "#e5e5e5", ring: "#a1a1a1"
+            background: "#f4f4f5", foreground: "#1c1c1f",
+            card: "#ffffff", cardForeground: "#1c1c1f",
+            popover: "#ffffff", popoverForeground: "#1c1c1f",
+            primary: "#2563eb", primaryForeground: "#ffffff",
+            secondary: "#ffffff", secondaryForeground: "#1c1c1f",
+            muted: "#e8e8eb", mutedForeground: "#6b6b73",
+            accent: "#e4e4e8", accentForeground: "#1c1c1f",
+            destructive: "#dc2626", destructiveForeground: "#ffffff",
+            border: "#00000014", input: "#00000026", ring: "#2563eb"
         }
     })
 
@@ -88,8 +94,8 @@ QtObject {
     readonly property color input:                 _color("input")
     readonly property color ring:                  _color("ring")
 
-    // ── Radius (shadcn: --radius and its sm/md/lg/xl steps) ─────
-    readonly property real radius:     source.radius !== undefined ? source.radius : 10
+    // ── Radius: one base value and steps around it ──────────────
+    readonly property real radius:     source.radius !== undefined ? source.radius : 8
     readonly property real radiusSm:   Math.max(0, radius - 4)
     readonly property real radiusMd:   Math.max(0, radius - 2)
     readonly property real radiusLg:   radius
@@ -99,14 +105,18 @@ QtObject {
     // ── Shape, surface and depth ────────────────────────────────
     // Optional theme keys, for rices that want a different feel without
     // touching components: "borderWidth", "focusRingWidth", "surfaceOpacity",
-    // "shadow": { enabled, blur, offsetY, opacity, color }.
+    // "bevel", "shadow": { enabled, blur, offsetY, opacity, color }.
     readonly property real borderWidth:    _num(source.borderWidth, 1)
-    readonly property real focusRingWidth: _num(source.focusRingWidth, 3)
+    readonly property real focusRingWidth: _num(source.focusRingWidth, 2)
+    // How raised push buttons look: 0 is flat, 1 the default light-from-above
+    // gradient, 2 a stronger one.
+    readonly property real bevel:          _num(source.bevel, 1)
     // Below 1, cards, popovers, menus and dialogs turn translucent (pair it
     // with compositor blur for glass).
     readonly property real surfaceOpacity: _num(source.surfaceOpacity, 1)
-    readonly property var  _shadow: Object.assign({ enabled: false, blur: 0.5, offsetY: 4,
-                                                    opacity: 0.35, color: "#000000" },
+    // Menus, popovers, dialogs and tooltips cast it; cards only when asked.
+    readonly property var  _shadow: Object.assign({ enabled: true, blur: 0.6, offsetY: 6,
+                                                    opacity: 0.3, color: "#000000" },
                                                   source.shadow || {})
     readonly property bool  shadowEnabled: _shadow.enabled === true
     readonly property real  shadowBlur:    _shadow.blur
@@ -116,6 +126,16 @@ QtObject {
 
     // A surface color at the theme's surfaceOpacity.
     function surface(c) { return alpha(c, surfaceOpacity) }
+
+    // Text fields, checkboxes and other places you type or tick: a shade
+    // darker than the window in dark mode, white in light mode.
+    readonly property color field: dark ? Qt.tint(background, Qt.rgba(0, 0, 0, 0.22)) : "#ffffff"
+    // The track of switches, sliders and progress bars.
+    readonly property color track: alpha(foreground, dark ? 0.16 : 0.13)
+
+    // The two ends of a raised face's gradient (see `bevel`).
+    function faceTop(c)    { return Qt.tint(c, Qt.rgba(1, 1, 1, 0.07 * bevel)) }
+    function faceBottom(c) { return Qt.tint(c, Qt.rgba(0, 0, 0, 0.05 * bevel)) }
 
     // ── Density ─────────────────────────────────────────────────
     readonly property var _densities: ({
@@ -148,9 +168,10 @@ QtObject {
     readonly property int textXl:   Math.round(_base * 1.43)
     readonly property int text2xl:  Math.round(_base * 1.71)
     // Weight of control labels: theme key "fontWeight": normal | medium | semibold | bold.
+    // Desktop toolkits label controls in the regular weight.
     readonly property int fontWeight: ({ normal: Font.Normal, medium: Font.Medium,
                                          semibold: Font.DemiBold, bold: Font.Bold })[source.fontWeight]
-                                      || Font.Medium
+                                      || Font.Normal
 
     // ── Spacing: the Tailwind 4px grid. space(4) == 16 ──────────
     function space(n) { return n * 4 }
@@ -170,7 +191,7 @@ QtObject {
                                    ?? Easing.OutCubic
 
     // ── Helpers ─────────────────────────────────────────────────
-    // A token at reduced opacity, like Tailwind's `bg-primary/90`.
+    // A token at reduced opacity.
     function alpha(c, a) {
         const q = Qt.color(c)
         return Qt.rgba(q.r, q.g, q.b, q.a * a)

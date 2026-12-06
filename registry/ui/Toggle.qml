@@ -1,8 +1,9 @@
 import QtQuick
 import QtQuick.Templates as T
 
-// A button that stays pressed. Toggle { text: "B"; checked: true }
-//   variant: default | outline
+// A button that stays pressed in. Toggle { text: "B"; checked: true }
+//   variant: default (flat until hovered) | outline
+// Checked, it takes a tint of the accent color.
 //   size:    default | sm | lg
 // icon.source works as on Button. Overridable: radius, checkedColor,
 // hoverColor, foregroundColor, checkedForegroundColor, borderColor, borderWidth.
@@ -13,10 +14,10 @@ T.Button {
     property string size: "default"
 
     property real  radius: Theme.radiusMd
-    property color checkedColor: Theme.accent
-    property color hoverColor: Theme.muted
+    property color checkedColor: Theme.alpha(Theme.primary, Theme.dark ? 0.3 : 0.16)
+    property color hoverColor: Theme.accent
     property color foregroundColor: Theme.foreground
-    property color checkedForegroundColor: Theme.accentForeground
+    property color checkedForegroundColor: Theme.dark ? Qt.lighter(Theme.primary, 1.35) : Theme.primary
     property color borderColor: Theme.input
     property real  borderWidth: variant === "outline" ? Theme.borderWidth : 0
 
@@ -36,7 +37,7 @@ T.Button {
     icon.height: Math.round(Theme.textSm * 1.15)
 
     readonly property color _ink: checked ? checkedForegroundColor
-                                : hovered ? Theme.mutedForeground : foregroundColor
+                                : hovered ? Theme.accentForeground : foregroundColor
 
     contentItem: Row {
         spacing: control.spacing

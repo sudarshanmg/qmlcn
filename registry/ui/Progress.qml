@@ -6,12 +6,12 @@ import QtQuick.Templates as T
 T.ProgressBar {
     id: control
 
-    property color trackColor: Theme.alpha(Theme.primary, 0.2)
+    property color trackColor: Theme.track
     property color fillColor: Theme.primary
     property real  radius: Theme.radiusFull
 
     implicitWidth: 200
-    implicitHeight: 8
+    implicitHeight: 6
 
     background: Rectangle {
         radius: Math.min(control.radius, height / 2)

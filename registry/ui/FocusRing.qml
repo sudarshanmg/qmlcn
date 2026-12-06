@@ -1,17 +1,17 @@
 import QtQuick
 
-// The keyboard-focus halo shadcn draws with `ring-[3px] ring-ring/50`.
-// Put it inside a control's background and bind `shown` to visualFocus.
-// Width comes from Theme.focusRingWidth; set `color` to override.
+// The keyboard-focus outline: an accent ring with a 1px gap around the
+// control. Put it inside a control's background and bind `shown` to
+// visualFocus. Width from Theme.focusRingWidth; override ringWidth/ringColor.
 Rectangle {
     property bool shown: false
     property real controlRadius: Theme.radiusMd
     property real ringWidth: Theme.focusRingWidth
-    property color ringColor: Theme.alpha(Theme.ring, 0.5)
+    property color ringColor: Theme.alpha(Theme.ring, 0.75)
 
     anchors.fill: parent
-    anchors.margins: -ringWidth
-    radius: controlRadius + ringWidth
+    anchors.margins: -(ringWidth + 1)
+    radius: controlRadius + ringWidth + 1
     color: "transparent"
     border.width: ringWidth
     border.color: ringColor

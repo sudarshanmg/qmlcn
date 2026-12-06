@@ -5,7 +5,7 @@
   qmlcn add button card ...  | --all        copy components (and what they need)
   qmlcn list                                show the components
   qmlcn theme <name | file.json | globals.css>
-                                            switch theme, or import a shadcn one
+                                            switch theme, or import one from CSS
 
 The files are copied, not linked: after `add` they are yours to edit.
 """
@@ -104,7 +104,7 @@ def update_qmldir(dest_dir):
 
 
 THEME_FILE = "theme.mjs"
-THEME_HEADER = ("// qmlcn theme: colors in CSS form (#rrggbbaa) under shadcn's token names.\n"
+THEME_HEADER = ("// qmlcn theme: colors in CSS form (#rrggbbaa).\n"
                 "// Written by `qmlcn theme`; edit freely, keeping it valid JSON after `=`.\n"
                 "export const theme = ")
 
@@ -219,7 +219,7 @@ def import_css(path):
                 family = value.split(",")[0].strip().strip("'\"")
                 theme.setdefault("font", {})[key[4:].lower()] = family
     if not found:
-        sys.exit(f"qmlcn: no shadcn color variables found in {path}")
+        sys.exit(f"qmlcn: no color variables (--background, --primary, ...) found in {path}")
     return theme
 
 
@@ -300,7 +300,7 @@ def main():
     s = sub.add_parser("list", help="show the components")
     s.set_defaults(fn=cmd_list)
 
-    s = sub.add_parser("theme", help="switch theme, or import a shadcn globals.css")
+    s = sub.add_parser("theme", help="switch theme, or import CSS color variables (globals.css)")
     s.add_argument("source")
     s.add_argument("--dir", default="ui")
     s.set_defaults(fn=cmd_theme)

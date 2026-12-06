@@ -2,17 +2,18 @@ import QtQuick
 import QtQuick.Templates as T
 
 // Slider { from: 0; to: 100; value: 40; onMoved: ... }
+// A thin track filled in the accent color, and a white round knob.
 // Overridable: trackColor, fillColor, handleColor, handleBorderColor,
 // trackHeight, handleSize, handleRadius.
 T.Slider {
     id: control
 
-    property color trackColor: Theme.muted
+    property color trackColor: Theme.track
     property color fillColor: Theme.primary
-    property color handleColor: Theme.background
-    property color handleBorderColor: Theme.primary
-    property real  trackHeight: Math.max(4, Math.round(Theme.indicatorSize * 0.375))
-    property real  handleSize: Theme.indicatorSize
+    property color handleColor: "#ffffff"
+    property color handleBorderColor: Theme.alpha("#000000", 0.18)
+    property real  trackHeight: Math.max(4, Math.round(Theme.indicatorSize * 0.25))
+    property real  handleSize: Theme.indicatorSize + 2
     property real  handleRadius: Theme.radiusFull
 
     implicitWidth: 200
@@ -41,14 +42,10 @@ T.Slider {
         y: (control.height - height) / 2
         width: control.handleSize; height: control.handleSize
         radius: Math.min(control.handleRadius, width / 2)
-        color: control.handleColor
+        color: control.pressed ? Qt.tint(control.handleColor, Qt.rgba(0, 0, 0, 0.08)) : control.handleColor
         border.width: Theme.borderWidth
         border.color: control.handleBorderColor
 
-        // shadcn's hover ring on the thumb doubles as the focus ring.
-        FocusRing {
-            shown: control.hovered || control.pressed || control.visualFocus
-            controlRadius: parent.radius
-        }
+        FocusRing { shown: control.visualFocus; controlRadius: parent.radius }
     }
 }

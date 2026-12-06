@@ -6,7 +6,9 @@ import QtQuick.Templates as T
 //   MenuItem { text: "Copy"; shortcut: "Ctrl+C"; onTriggered: ... }
 //   MenuItem { text: "Show hidden"; checkable: true }   // gets a check mark
 //   MenuItem { text: "Delete"; destructive: true }
-// Overridable: radius, highlightColor, foregroundColor.
+// The row under the pointer or keyboard highlights in the accent color, as
+// desktop menus do. Overridable: radius, highlightColor,
+// highlightedTextColor, foregroundColor.
 T.MenuItem {
     id: control
 
@@ -15,10 +17,11 @@ T.MenuItem {
     property string shortcut: ""
 
     property real  radius: Theme.radiusSm
-    property color highlightColor: destructive ? Theme.alpha(Theme.destructive, 0.1) : Theme.accent
+    property color highlightColor: destructive ? Theme.destructive : Theme.primary
+    property color highlightedTextColor: destructive ? Theme.destructiveForeground : Theme.primaryForeground
     property color foregroundColor: destructive ? Theme.destructive : Theme.popoverForeground
 
-    readonly property color _ink: destructive || !highlighted ? foregroundColor : Theme.accentForeground
+    readonly property color _ink: highlighted ? highlightedTextColor : foregroundColor
 
     implicitWidth: Math.max(implicitBackgroundWidth, implicitContentWidth + leftPadding + rightPadding)
     implicitHeight: Theme.rowHeight
@@ -42,7 +45,7 @@ T.MenuItem {
             text: control.shortcut
             font.family: Theme.fontSans
             font.pixelSize: Theme.textXs
-            color: Theme.mutedForeground
+            color: control.highlighted ? Theme.alpha(control.highlightedTextColor, 0.8) : Theme.mutedForeground
         }
     }
 

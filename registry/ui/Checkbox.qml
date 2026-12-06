@@ -11,7 +11,7 @@ T.CheckBox {
     property real  radius: Math.round(Theme.indicatorSize / 4)
     property color checkedColor: Theme.primary
     property color checkmarkColor: Theme.primaryForeground
-    property color backgroundColor: Theme.dark ? Theme.alpha(Theme.input, 0.3) : "transparent"
+    property color backgroundColor: Theme.field
     property color borderColor: Theme.input
     property real  borderWidth: Theme.borderWidth
     property color foregroundColor: Theme.foreground
@@ -30,8 +30,8 @@ T.CheckBox {
         radius: control.radius
         readonly property bool marked: control.checkState !== Qt.Unchecked
         color: marked ? control.checkedColor : control.backgroundColor
-        border.width: marked ? 0 : control.borderWidth
-        border.color: control.borderColor
+        border.width: control.borderWidth
+        border.color: marked ? Theme.alpha("#000000", 0.2) : control.hovered ? Theme.alpha(control.checkedColor, 0.8) : control.borderColor
         Behavior on color { ColorAnimation { duration: Theme.durationFast } }
 
         Shape {

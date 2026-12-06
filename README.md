@@ -1,6 +1,6 @@
 # qmlcn
 
-**shadcn/ui for Qt Quick.** Themeable QML components for desktop apps on
+**The design system for Qt Quick.** Themeable QML components for desktop apps on
 Linux, Windows and macOS, touch panels, and [Quickshell](https://quickshell.org)
 shells. You copy them into your project and own them.
 
@@ -11,12 +11,14 @@ into your project, and from then on it's your code: change the padding, add a
 variant, delete what you don't use. There's nothing to update and no upstream
 to fight.
 
-- **Any shadcn theme works.** Components use shadcn's token names
-  (`background`, `primary`, `mutedForeground`, `ring`, `radius`…), so you can
-  paste a `globals.css` from any shadcn theme generator and get the same look.
+- **Desktop-native by default.** An accent color for selection and default
+  actions, raised push buttons, menus that highlight like the platform's,
+  shadows under popups, and the system UI font.
+- **Rice everything.** A theme sets colors and the feel (radius, borders,
+  translucency, shadows, motion); every component also takes its own
+  overrides.
 - **Real behavior, not just looks.** Keyboard, focus, popups and accessibility
-  come from Qt Quick Templates, the way shadcn builds on Radix. qmlcn only
-  supplies the styling.
+  come from Qt Quick Templates. qmlcn only supplies the styling.
 - **Built for desktop, not the web.** Text follows the system UI font and the
   user's text-size setting. A `density` setting (compact, default, touch)
   resizes every control, from dense pro tools to 44px touch targets on
@@ -75,7 +77,7 @@ qmlcn init [--dir ui] [--theme neutral]   set up Theme.qml, theme.mjs and qmldir
 qmlcn add button card ...  | --all        copy components and what they need
 qmlcn list                                show the components
 qmlcn theme <name | file.json | globals.css>
-                                          switch theme, or import a shadcn one
+                                          switch theme, or import one from CSS
 ```
 
 `add` never replaces a file you already have unless you pass `--overwrite`,
@@ -91,7 +93,7 @@ fork or a local folder, set `QMLCN_REGISTRY` to a URL or path.
 |---|---|
 | `avatar` | round picture with an initials `fallback` until it loads |
 | `badge` | default, secondary, outline, destructive |
-| `button` | default, secondary, outline, ghost, destructive, link; sizes sm, default, lg, icon; `icon.source` |
+| `button` | default (raised push button), primary (accent), destructive, secondary, outline, ghost, link; sizes sm, default, lg, icon; `icon.source` |
 | `card` | title, description, content, footer |
 | `checkbox` | checked, unchecked, partial |
 | `dialog` | modal with title, description and action buttons |
@@ -107,7 +109,7 @@ fork or a local folder, set `QMLCN_REGISTRY` to a URL or path.
 | `separator` | horizontal or vertical rule |
 | `slider` | range slider |
 | `switch` | on/off toggle |
-| `tabs` | `Tabs` + `TabsTrigger`; pair with a `StackLayout` |
+| `tabs` | `Tabs` + `TabsTrigger`, underlined in the accent color; pair with a `StackLayout` |
 | `toggle` | two-state button, default or outline; `icon.source` |
 | `toggle-group` | row of toggles, `exclusive` or independent |
 | `tooltip` | hover hint |
@@ -122,7 +124,7 @@ Quick app can import it. Leave `font` out to use the system UI font.
 
 ```sh
 qmlcn theme editorial-mono   # a bundled theme (neutral, editorial-mono, glass)
-qmlcn theme ./globals.css    # import a shadcn theme: oklch, hsl and hex all work
+qmlcn theme ./globals.css    # import CSS color variables: oklch, hsl and hex all work
 ```
 
 From QML:
@@ -148,7 +150,9 @@ own QML:
   `indicatorSize`, `minTarget` (smallest hit area; 44 on touch)
 - **Spacing and motion:** `space(n)` (a 4px grid), `duration*`
 
-Tokens missing from a theme fall back to shadcn's neutral values.
+Tokens missing from a theme fall back to the bundled neutral values. The token
+names match shadcn/ui's, so a `globals.css` exported from a shadcn theme
+generator imports as-is.
 
 ### Ricing: the feel, theme-wide
 
@@ -160,6 +164,7 @@ component. All keys are optional:
   "radius": 16,
   "borderWidth": 1,
   "focusRingWidth": 2,
+  "bevel": 0,
   "surfaceOpacity": 0.72,
   "shadow": { "enabled": true, "blur": 0.8, "offsetY": 8, "opacity": 0.5, "color": "#000000" },
   "fontWeight": "normal",
@@ -167,6 +172,8 @@ component. All keys are optional:
 }
 ```
 
+- `bevel`: how raised push buttons look; 0 is flat, 1 (default) a subtle
+  light-from-above gradient, 2 stronger.
 - `surfaceOpacity` below 1 makes cards, menus, popovers and dialogs
   translucent; pair it with your compositor's blur for glass.
 - `shadow` draws under floating surfaces (skipped on the software renderer).

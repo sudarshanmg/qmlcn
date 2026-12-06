@@ -7,17 +7,19 @@ import QtQuick.Templates as T
 //     TabsTrigger { text: "Password" }
 // }
 // StackLayout { currentIndex: tabs.currentIndex; ... }
-// Overridable: radius, backgroundColor (the track).
+// A row of tabs over a baseline; the current tab is marked with an accent bar.
+// Overridable: backgroundColor, lineColor (the baseline), lineWidth.
 T.TabBar {
     id: control
 
-    property real  radius: Theme.radiusLg
-    property color backgroundColor: Theme.muted
+    property color backgroundColor: "transparent"
+    property color lineColor: Theme.border
+    property real  lineWidth: Theme.borderWidth
 
     implicitWidth: contentWidth + leftPadding + rightPadding
-    implicitHeight: Theme.controlHeight
-    padding: 3
-    spacing: 0
+    implicitHeight: Theme.controlHeight + 4
+    padding: 0
+    spacing: 2
 
     contentItem: ListView {
         model: control.contentModel
@@ -29,7 +31,13 @@ T.TabBar {
     }
 
     background: Rectangle {
-        radius: control.radius
         color: control.backgroundColor
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: control.lineWidth
+            color: control.lineColor
+        }
     }
 }
