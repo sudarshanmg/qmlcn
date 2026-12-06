@@ -191,6 +191,113 @@ ShellRoot {
                             }
                         }
                     }
+
+                    Card {
+                        title: "Toolbar"
+                        description: "Toggles, toggle groups and key hints."
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        Layout.preferredWidth: 1
+                        Layout.minimumWidth: 0
+                        Flow {
+                            spacing: 12
+                            Layout.fillWidth: true
+                            ToggleGroup {
+                                exclusive: false
+                                Toggle { text: "B"; font.bold: true; checked: true }
+                                Toggle { text: "I" }
+                                Toggle { text: "U" }
+                            }
+                            ToggleGroup {
+                                Toggle { text: "Left"; variant: "outline"; checked: true }
+                                Toggle { text: "Center"; variant: "outline" }
+                                Toggle { text: "Right"; variant: "outline" }
+                            }
+                        }
+                        RowLayout {
+                            spacing: 4
+                            Label { text: "Search with"; muted: true }
+                            Kbd { text: "Ctrl" }
+                            Kbd { text: "K" }
+                        }
+                    }
+
+                    Card {
+                        title: "People"
+                        description: "Avatars, with initials until the picture loads."
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        Layout.preferredWidth: 1
+                        Layout.minimumWidth: 0
+                        Row {
+                            spacing: 8
+                            Avatar { size: 40; source: Quickshell.iconPath("firefox", true); fallback: "FF" }
+                            Avatar { size: 40; fallback: "SM" }
+                            Avatar { size: 40; fallback: "AK" }
+                        }
+                    }
+
+                    Card {
+                        title: "Menu & popover"
+                        description: "Click for a menu, or open a panel."
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        Layout.preferredWidth: 1
+                        Layout.minimumWidth: 0
+                        Row {
+                            spacing: 8
+                            Button {
+                                text: "Actions"
+                                variant: "outline"
+                                onClicked: actions.open()
+                                Menu {
+                                    id: actions
+                                    y: parent.height + 4
+                                    MenuItem { text: "New tab"; shortcut: "Ctrl+T" }
+                                    MenuItem { text: "Copy link"; shortcut: "Ctrl+L" }
+                                    MenuItem { text: "Show hidden"; checkable: true; checked: true }
+                                    MenuSeparator {}
+                                    MenuItem { text: "Close window"; destructive: true }
+                                }
+                            }
+                            Button {
+                                text: "Dimensions"
+                                variant: "outline"
+                                onClicked: dims.open()
+                                Popover {
+                                    id: dims
+                                    ColumnLayout {
+                                        spacing: 8
+                                        Label { text: "Dimensions"; font.weight: Font.Medium }
+                                        Label { text: "Set the size of the layer."; muted: true }
+                                        Input { text: "100%"; Layout.preferredWidth: 220 }
+                                        Input { text: "25px"; Layout.preferredWidth: 220 }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Card {
+                        title: "Scroll area"
+                        description: "Thin scrollbars that show while you scroll."
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        Layout.preferredWidth: 1
+                        Layout.minimumWidth: 0
+                        ScrollArea {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 140
+                            Column {
+                                spacing: 8
+                                Repeater {
+                                    model: ["v1.2.0", "v1.1.3", "v1.1.2", "v1.1.1", "v1.1.0", "v1.0.2",
+                                            "v1.0.1", "v1.0.0", "v0.9.0", "v0.8.1", "v0.8.0", "v0.7.0"]
+                                    Label { required property string modelData; text: modelData; font.family: Theme.fontMono }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }

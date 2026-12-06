@@ -76,19 +76,26 @@ fork or a local folder, set `QMLCN_REGISTRY` to a URL or path.
 
 | Name | What you get |
 |---|---|
+| `avatar` | round picture with an initials `fallback` until it loads |
 | `badge` | default, secondary, outline, destructive |
 | `button` | default, secondary, outline, ghost, destructive, link; sizes sm, default, lg, icon |
 | `card` | title, description, content, footer |
 | `checkbox` | checked, unchecked, partial |
 | `dialog` | modal with title, description and action buttons |
 | `input` | text field with placeholder and an `invalid` state |
+| `kbd` | a keyboard key, for shortcut hints |
 | `label` | themed text, normal or `muted` |
+| `menu` | `Menu`, `MenuItem` (shortcut hint, checkable, destructive, submenus), `MenuSeparator`; `open()` or `popup()` at the pointer |
+| `popover` | floating panel under its parent |
 | `progress` | determinate or `indeterminate` |
+| `scroll-area` | scroll view with thin scrollbars that show while in use |
 | `select` | dropdown (a ComboBox, so `model`, `textRole` and `currentIndex` work as usual) |
 | `separator` | horizontal or vertical rule |
 | `slider` | range slider |
 | `switch` | on/off toggle |
 | `tabs` | `Tabs` + `TabsTrigger`; pair with a `StackLayout` |
+| `toggle` | two-state button, default or outline |
+| `toggle-group` | row of toggles, `exclusive` or independent |
 | `tooltip` | hover hint |
 
 `qmlcn list` prints the same list, with dependencies.

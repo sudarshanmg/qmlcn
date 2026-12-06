@@ -7,6 +7,13 @@
     "Theme.qml"
   ],
   "components": {
+    "avatar": {
+      "files": [
+        "Avatar.qml"
+      ],
+      "dependencies": [],
+      "description": "Round picture with an initials fallback"
+    },
     "badge": {
       "files": [
         "Badge.qml"
@@ -62,6 +69,13 @@
       ],
       "description": "Single-line text field"
     },
+    "kbd": {
+      "files": [
+        "Kbd.qml"
+      ],
+      "dependencies": [],
+      "description": "Keyboard key, for shortcut hints"
+    },
     "label": {
       "files": [
         "Label.qml"
@@ -69,12 +83,35 @@
       "dependencies": [],
       "description": "Text in the theme's face, normal or muted"
     },
+    "menu": {
+      "files": [
+        "Menu.qml",
+        "MenuItem.qml",
+        "MenuSeparator.qml"
+      ],
+      "dependencies": [],
+      "description": "Dropdown and context menu"
+    },
+    "popover": {
+      "files": [
+        "Popover.qml"
+      ],
+      "dependencies": [],
+      "description": "Floating panel anchored to its parent"
+    },
     "progress": {
       "files": [
         "Progress.qml"
       ],
       "dependencies": [],
       "description": "Determinate or indeterminate bar"
+    },
+    "scroll-area": {
+      "files": [
+        "ScrollArea.qml"
+      ],
+      "dependencies": [],
+      "description": "Scroll view with thin themed scrollbars"
     },
     "select": {
       "files": [
@@ -119,6 +156,24 @@
         "focus-ring"
       ],
       "description": "Segmented tab bar"
+    },
+    "toggle": {
+      "files": [
+        "Toggle.qml"
+      ],
+      "dependencies": [
+        "focus-ring"
+      ],
+      "description": "Two-state button"
+    },
+    "toggle-group": {
+      "files": [
+        "ToggleGroup.qml"
+      ],
+      "dependencies": [
+        "toggle"
+      ],
+      "description": "Row of toggles, exclusive or not"
     },
     "tooltip": {
       "files": [
