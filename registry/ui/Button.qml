@@ -30,10 +30,11 @@ T.Button {
     readonly property bool _solid: ["default", "secondary", "destructive"].indexOf(variant) >= 0
     readonly property bool _quiet: variant === "outline" || variant === "ghost"
 
-    implicitHeight: size === "sm" ? 32 : size === "lg" ? 40 : 36
+    implicitHeight: size === "sm" ? Theme.controlHeightSm : size === "lg" ? Theme.controlHeightLg : Theme.controlHeight
     implicitWidth: size === "icon" ? implicitHeight
         : Math.max(implicitHeight, implicitContentWidth + leftPadding + rightPadding)
-    leftPadding: size === "icon" ? 0 : size === "sm" ? 12 : size === "lg" ? 24 : 16
+    leftPadding: size === "icon" ? 0 : size === "sm" ? Theme.controlPadding
+               : size === "lg" ? Theme.controlPadding + 12 : Theme.controlPadding + 4
     rightPadding: leftPadding
     focusPolicy: Qt.StrongFocus
     opacity: enabled ? 1 : 0.5

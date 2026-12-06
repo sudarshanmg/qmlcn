@@ -6,9 +6,9 @@ T.TabButton {
     id: control
 
     implicitWidth: implicitContentWidth + leftPadding + rightPadding
-    implicitHeight: 30
-    leftPadding: 12
-    rightPadding: 12
+    implicitHeight: Theme.controlHeight - 6
+    leftPadding: Theme.controlPadding
+    rightPadding: Theme.controlPadding
     hoverEnabled: true
 
     contentItem: Text {

@@ -11,7 +11,7 @@ T.TabBar {
     id: control
 
     implicitWidth: contentWidth + leftPadding + rightPadding
-    implicitHeight: 36
+    implicitHeight: Theme.controlHeight
     padding: 3
     spacing: 0
 

@@ -1,45 +1,36 @@
 pragma Singleton
 import QtQuick
-import Quickshell
-import Quickshell.Io
+import "theme.mjs" as ThemeFile
 
-// Design tokens for every qmlcn component.
+// Design tokens for every qmlcn component. Plain Qt Quick: works in any QML
+// app (qml runtime, CMake/qt_add_qml_module, Quickshell, embedded).
 //
-// The values come from theme.json beside this file, using shadcn's token
-// names, so a theme made for shadcn/ui (or imported from a globals.css with
-// `qmlcn theme`) works unchanged. Edit theme.json and every component updates
-// live; edit this file to add tokens of your own. You own it.
-Singleton {
+// Colors come from theme.mjs beside this file and use shadcn's token names,
+// so a theme made for shadcn/ui (or imported from a globals.css with
+// `qmlcn theme`) works unchanged. Sizes and type are desktop-native: text
+// follows the system UI font, and `density` scales every control.
+// Edit this file to add tokens of your own. You own it.
+QtObject {
     id: root
 
-    // "dark" or "light". Starts from theme.json; set it at runtime to switch.
-    property string mode: "dark"
+    // The parsed theme (see theme.mjs). Assign another theme object of the
+    // same shape to swap themes at runtime.
+    property var source: ThemeFile.theme
+
+    // "dark" or "light". Starts from the theme; set it at runtime to switch.
+    property string mode: ThemeFile.theme.mode || "dark"
     readonly property bool dark: mode !== "light"
     function toggleMode() { mode = dark ? "light" : "dark" }
+
+    // compact: dense tools and pro apps
+    // default: desktop apps with mouse and keyboard
+    // touch:   touchscreens and hardware panels (44px targets)
+    property string density: ThemeFile.theme.density || "default"
 
     // Collapses every duration to 0 for people who want no animation.
     property bool reduceMotion: false
 
-    // The parsed theme. Loaded from theme.json; assign another theme object
-    // (same shape) to swap themes at runtime.
-    property var source: ({})
-
-    FileView {
-        path: Qt.resolvedUrl("theme.json").toString()
-        blockLoading: true
-        watchChanges: true
-        onFileChanged: reload()
-        onLoaded: {
-            try {
-                root.source = JSON.parse(text())
-                if (root.source.mode) root.mode = root.source.mode
-            } catch (e) {
-                console.warn("qmlcn: theme.json is not valid JSON: " + e)
-            }
-        }
-    }
-
-    // Used for any token theme.json leaves out (shadcn "neutral").
+    // Used for any color the theme leaves out (shadcn "neutral").
     readonly property var _fallback: ({
         dark: {
             background: "#0a0a0a", foreground: "#fafafa",
@@ -68,7 +59,7 @@ Singleton {
     readonly property var _scheme: Object.assign({}, _fallback[dark ? "dark" : "light"],
                                                   (source[dark ? "dark" : "light"]) || {})
 
-    // theme.json writes colors the CSS way (#rrggbbaa); QML reads #aarrggbb.
+    // Themes write colors the CSS way (#rrggbbaa); QML reads #aarrggbb.
     function _color(key) {
         const v = String(_scheme[key])
         return v.length === 9 && v[0] === "#" ? "#" + v.slice(7) + v.slice(1, 7) : v
@@ -103,15 +94,36 @@ Singleton {
     readonly property real radiusXl:   radius + 4
     readonly property real radiusFull: 9999
 
+    // ── Density ─────────────────────────────────────────────────
+    readonly property var _densities: ({
+        compact: { sm: 24, md: 28, lg: 32, row: 24, padX: 8,  indicator: 14, target: 0,  text: 1 },
+        default: { sm: 28, md: 32, lg: 36, row: 28, padX: 12, indicator: 16, target: 0,  text: 1 },
+        touch:   { sm: 40, md: 44, lg: 52, row: 44, padX: 16, indicator: 22, target: 44, text: 1.15 }
+    })
+    readonly property var _d: _densities[density] || _densities["default"]
+
+    readonly property int controlHeightSm: _d.sm   // small buttons, chips
+    readonly property int controlHeight:   _d.md   // buttons, inputs, selects
+    readonly property int controlHeightLg: _d.lg
+    readonly property int rowHeight:       _d.row  // menu items, list rows
+    readonly property int controlPadding:  _d.padX // horizontal padding inside controls
+    readonly property int indicatorSize:   _d.indicator // checkbox box, slider thumb, switch knob scale
+    readonly property int minTarget:       _d.target    // smallest hit area (touch only)
+
     // ── Type ────────────────────────────────────────────────────
-    readonly property string fontSans: (source.font && source.font.sans) || "Inter"
-    readonly property string fontMono: (source.font && source.font.mono) || "JetBrains Mono"
-    readonly property int textXs:   12
-    readonly property int textSm:   14
-    readonly property int textBase: 16
-    readonly property int textLg:   18
-    readonly property int textXl:   20
-    readonly property int text2xl:  24
+    // Sizes follow the system UI font (and so the user's text-size setting);
+    // textSm is the body size controls use, the others step around it.
+    readonly property font _systemFont: Qt.application.font
+    readonly property real _base: (_systemFont.pixelSize > 0 ? _systemFont.pixelSize
+                                                             : _systemFont.pointSize * 4 / 3) * _d.text
+    readonly property string fontSans: (source.font && source.font.sans) || _systemFont.family
+    readonly property string fontMono: (source.font && source.font.mono) || "monospace"
+    readonly property int textXs:   Math.round(_base * 0.86)
+    readonly property int textSm:   Math.round(_base)
+    readonly property int textBase: Math.round(_base * 1.14)
+    readonly property int textLg:   Math.round(_base * 1.29)
+    readonly property int textXl:   Math.round(_base * 1.43)
+    readonly property int text2xl:  Math.round(_base * 1.71)
 
     // ── Spacing: the Tailwind 4px grid. space(4) == 16 ──────────
     function space(n) { return n * 4 }

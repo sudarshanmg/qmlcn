@@ -8,9 +8,9 @@ T.TextField {
     property bool invalid: false
 
     implicitWidth: 240
-    implicitHeight: 36
-    leftPadding: 12
-    rightPadding: 12
+    implicitHeight: Theme.controlHeight
+    leftPadding: Theme.controlPadding
+    rightPadding: Theme.controlPadding
     font.family: Theme.fontSans
     font.pixelSize: Theme.textSm
     color: Theme.foreground

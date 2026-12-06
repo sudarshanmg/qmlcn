@@ -6,7 +6,7 @@ T.Slider {
     id: control
 
     implicitWidth: 200
-    implicitHeight: 20
+    implicitHeight: Math.max(Theme.indicatorSize + 4, Theme.minTarget)
     opacity: enabled ? 1 : 0.5
     hoverEnabled: true
 
@@ -14,7 +14,7 @@ T.Slider {
         x: control.leftPadding
         y: (control.height - height) / 2
         width: control.availableWidth
-        height: 6
+        height: Math.max(4, Math.round(Theme.indicatorSize * 0.375))
         radius: Theme.radiusFull
         color: Theme.muted
 
@@ -29,7 +29,7 @@ T.Slider {
     handle: Rectangle {
         x: control.leftPadding + control.visualPosition * (control.availableWidth - width)
         y: (control.height - height) / 2
-        width: 16; height: 16
+        width: Theme.indicatorSize; height: Theme.indicatorSize
         radius: Theme.radiusFull
         color: Theme.background
         border.width: 1

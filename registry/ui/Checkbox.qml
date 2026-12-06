@@ -7,17 +7,17 @@ T.CheckBox {
     id: control
 
     implicitWidth: implicitIndicatorWidth + (text ? spacing + implicitContentWidth : 0)
-    implicitHeight: Math.max(implicitIndicatorHeight, implicitContentHeight)
+    implicitHeight: Math.max(implicitIndicatorHeight, implicitContentHeight, Theme.minTarget)
     spacing: 8
     opacity: enabled ? 1 : 0.5
     hoverEnabled: true
 
     indicator: Rectangle {
-        implicitWidth: 16
-        implicitHeight: 16
+        implicitWidth: Theme.indicatorSize
+        implicitHeight: Theme.indicatorSize
         x: control.leftPadding
         y: (control.height - height) / 2
-        radius: 4
+        radius: Math.round(Theme.indicatorSize / 4)
         readonly property bool marked: control.checkState !== Qt.Unchecked
         color: marked ? Theme.primary
              : Theme.dark ? Theme.alpha(Theme.input, 0.3) : "transparent"
@@ -26,7 +26,10 @@ T.CheckBox {
         Behavior on color { ColorAnimation { duration: Theme.durationFast } }
 
         Shape {
-            anchors.fill: parent
+            // The tick is drawn on a 16px grid and scaled to the box.
+            width: 16; height: 16
+            scale: parent.width / 16
+            transformOrigin: Item.TopLeft
             visible: parent.marked
             preferredRendererType: Shape.CurveRenderer
             ShapePath {

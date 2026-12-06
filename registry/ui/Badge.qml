@@ -11,6 +11,8 @@ Rectangle {
     implicitWidth: label.implicitWidth + 16
     implicitHeight: label.implicitHeight + 4
     radius: Theme.radiusMd
+    Accessible.role: Accessible.StaticText
+    Accessible.name: text
     color: variant === "secondary" ? Theme.secondary
          : variant === "destructive" ? Theme.destructive
          : variant === "outline" ? "transparent" : Theme.primary

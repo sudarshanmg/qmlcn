@@ -20,6 +20,8 @@ Rectangle {
                     + (footerRow.visible ? footerRow.implicitHeight + column.spacing : 0)
     radius: Theme.radiusXl
     color: Theme.card
+    Accessible.role: Accessible.Grouping
+    Accessible.name: title
     border.width: 1
     border.color: Theme.border
 

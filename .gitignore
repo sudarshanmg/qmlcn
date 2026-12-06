@@ -1,3 +1,4 @@
 examples/gallery/ui/
 CLAUDE*
 __pycache__/
+examples/gallery/themes.mjs

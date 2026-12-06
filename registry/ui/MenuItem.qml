@@ -17,7 +17,7 @@ T.MenuItem {
                                 : highlighted ? Theme.accentForeground : Theme.popoverForeground
 
     implicitWidth: Math.max(implicitBackgroundWidth, implicitContentWidth + leftPadding + rightPadding)
-    implicitHeight: 32
+    implicitHeight: Theme.rowHeight
     leftPadding: checkable ? 28 : 8
     rightPadding: subMenu ? 24 : 8
     opacity: enabled ? 1 : 0.5

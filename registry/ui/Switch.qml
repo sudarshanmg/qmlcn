@@ -6,14 +6,14 @@ T.Switch {
     id: control
 
     implicitWidth: implicitIndicatorWidth + (text ? spacing + implicitContentWidth : 0)
-    implicitHeight: Math.max(implicitIndicatorHeight, implicitContentHeight)
+    implicitHeight: Math.max(implicitIndicatorHeight, implicitContentHeight, Theme.minTarget)
     spacing: 8
     opacity: enabled ? 1 : 0.5
     hoverEnabled: true
 
     indicator: Rectangle {
-        implicitWidth: 32
-        implicitHeight: 18
+        implicitWidth: Theme.indicatorSize * 2
+        implicitHeight: Theme.indicatorSize + 2
         x: control.leftPadding
         y: (control.height - height) / 2
         radius: Theme.radiusFull
@@ -22,7 +22,7 @@ T.Switch {
         Behavior on color { ColorAnimation { duration: Theme.duration } }
 
         Rectangle {
-            width: 14; height: 14
+            width: parent.height - 4; height: width
             radius: Theme.radiusFull
             y: 2
             x: control.checked ? parent.width - width - 2 : 2

@@ -11,9 +11,9 @@ T.Button {
     property string size: "default"
 
     checkable: true
-    implicitHeight: size === "sm" ? 32 : size === "lg" ? 40 : 36
+    implicitHeight: size === "sm" ? Theme.controlHeightSm : size === "lg" ? Theme.controlHeightLg : Theme.controlHeight
     implicitWidth: Math.max(implicitHeight, implicitContentWidth + leftPadding + rightPadding)
-    leftPadding: size === "sm" ? 6 : size === "lg" ? 10 : 8
+    leftPadding: Math.round(Theme.controlPadding * (size === "sm" ? 0.5 : size === "lg" ? 0.85 : 0.67))
     rightPadding: leftPadding
     focusPolicy: Qt.StrongFocus
     opacity: enabled ? 1 : 0.5

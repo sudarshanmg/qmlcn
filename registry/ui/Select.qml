@@ -7,9 +7,9 @@ T.ComboBox {
     id: control
 
     implicitWidth: 180
-    implicitHeight: 36
-    leftPadding: 12
-    rightPadding: 32
+    implicitHeight: Theme.controlHeight
+    leftPadding: Theme.controlPadding
+    rightPadding: Theme.controlPadding + 20
     font.family: Theme.fontSans
     font.pixelSize: Theme.textSm
     opacity: enabled ? 1 : 0.5
@@ -24,7 +24,7 @@ T.ComboBox {
     }
 
     indicator: Text {
-        x: control.width - width - 12
+        x: control.width - width - Theme.controlPadding
         y: (control.height - height) / 2
         text: "⌄"
         font.pixelSize: Theme.textSm
@@ -48,7 +48,7 @@ T.ComboBox {
         required property int index
 
         width: ListView.view.width
-        implicitHeight: 32
+        implicitHeight: Theme.rowHeight
         leftPadding: 8
         rightPadding: 8
         hoverEnabled: true

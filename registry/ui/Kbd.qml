@@ -8,8 +8,10 @@ Rectangle {
     property string text: ""
 
     implicitWidth: Math.max(implicitHeight, label.implicitWidth + 8)
-    implicitHeight: 20
+    implicitHeight: Math.round(Theme.textXs * 1.7)
     radius: Theme.radiusSm
+    Accessible.role: Accessible.StaticText
+    Accessible.name: text
     color: Theme.muted
 
     Text {

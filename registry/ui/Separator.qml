@@ -11,4 +11,5 @@ Rectangle {
     Layout.fillWidth: !vertical
     Layout.fillHeight: vertical
     color: Theme.border
+    Accessible.role: Accessible.Separator
 }
