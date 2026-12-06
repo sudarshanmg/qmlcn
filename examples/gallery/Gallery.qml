@@ -43,9 +43,9 @@ Item {
                     }
                 }
                 Select {
-                    model: ["Neutral", "Editorial Mono"]
+                    model: ["Neutral", "Editorial Mono", "Glass"]
                     implicitWidth: 160
-                    onActivated: i => Theme.source = [Themes.neutral, Themes.editorialMono][i]
+                    onActivated: i => Theme.source = [Themes.neutral, Themes.editorialMono, Themes.glass][i]
                 }
                 Select {
                     model: ["compact", "default", "touch"]
@@ -221,6 +221,30 @@ Item {
                             }
                         }
                     }
+                }
+
+                Card {
+                    title: "Your own look"
+                    description: "Every component takes per-instance overrides."
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    Layout.preferredWidth: 1
+                    Layout.minimumWidth: 0
+                    Layout.columnSpan: parent.columns > 2 ? 3 : parent.columns
+                    Flow {
+                        spacing: 10
+                        Layout.fillWidth: true
+                        Button { text: "Pill"; radius: height / 2 }
+                        Button { text: "Sharp"; variant: "outline"; radius: 0; borderWidth: 2 }
+                        Button { text: "Catppuccin"; backgroundColor: "#cba6f7"; foregroundColor: "#1e1e2e"; hoverColor: "#b4befe" }
+                        Button { text: "Gruvbox"; backgroundColor: "#fe8019"; foregroundColor: "#282828"; radius: 2 }
+                        Switch { text: "Nord"; checked: true; checkedColor: "#88c0d0"; checkedKnobColor: "#2e3440" }
+                        Checkbox { text: "Rosé"; checked: true; checkedColor: "#eb6f92"; radius: 9 }
+                        Badge { text: "Tokyo"; color: "#7aa2f7"; foregroundColor: "#1a1b26"; radius: 99 }
+                        Avatar { size: 36; radius: 10; fallback: "SQ"; borderWidth: 2; borderColor: "#a6e3a1" }
+                    }
+                    Slider { from: 0; to: 100; value: 40; Layout.fillWidth: true
+                             fillColor: "#f9e2af"; trackHeight: 10; handleSize: 22; handleRadius: 6; handleBorderColor: "#f9e2af" }
                 }
 
                 Card {

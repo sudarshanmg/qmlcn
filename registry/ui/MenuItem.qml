@@ -6,6 +6,7 @@ import QtQuick.Templates as T
 //   MenuItem { text: "Copy"; shortcut: "Ctrl+C"; onTriggered: ... }
 //   MenuItem { text: "Show hidden"; checkable: true }   // gets a check mark
 //   MenuItem { text: "Delete"; destructive: true }
+// Overridable: radius, highlightColor, foregroundColor.
 T.MenuItem {
     id: control
 
@@ -13,8 +14,11 @@ T.MenuItem {
     // Shown on the right as a hint; it doesn't bind a key.
     property string shortcut: ""
 
-    readonly property color _ink: destructive ? Theme.destructive
-                                : highlighted ? Theme.accentForeground : Theme.popoverForeground
+    property real  radius: Theme.radiusSm
+    property color highlightColor: destructive ? Theme.alpha(Theme.destructive, 0.1) : Theme.accent
+    property color foregroundColor: destructive ? Theme.destructive : Theme.popoverForeground
+
+    readonly property color _ink: destructive || !highlighted ? foregroundColor : Theme.accentForeground
 
     implicitWidth: Math.max(implicitBackgroundWidth, implicitContentWidth + leftPadding + rightPadding)
     implicitHeight: Theme.rowHeight
@@ -62,8 +66,7 @@ T.MenuItem {
 
     background: Rectangle {
         implicitWidth: 160
-        radius: Theme.radiusSm
-        color: !control.highlighted ? "transparent"
-             : control.destructive ? Theme.alpha(Theme.destructive, 0.1) : Theme.accent
+        radius: control.radius
+        color: control.highlighted ? control.highlightColor : "transparent"
     }
 }

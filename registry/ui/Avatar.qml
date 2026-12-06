@@ -4,6 +4,8 @@ import QtQuick.Effects
 // A round picture, with initials until it loads (or if it can't).
 //   Avatar { source: "file:///home/me/.face"; fallback: "SM"; size: 40 }
 // On Qt's software renderer (no shaders) the picture is shown square.
+// Overridable: radius (size / 2 is round; smaller for squircles),
+// backgroundColor, foregroundColor (initials), borderColor, borderWidth (a ring).
 Item {
     id: avatar
 
@@ -12,6 +14,11 @@ Item {
     property url source
     property string fallback: ""
     property real size: 32
+    property real  radius: size / 2
+    property color backgroundColor: Theme.muted
+    property color foregroundColor: Theme.mutedForeground
+    property color borderColor: Theme.ring
+    property real  borderWidth: 0
     readonly property bool loaded: image.status === Image.Ready
     readonly property bool _shaders: GraphicsInfo.api !== GraphicsInfo.Software
 
@@ -22,8 +29,8 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: width / 2
-        color: Theme.muted
+        radius: avatar.radius
+        color: avatar.backgroundColor
         visible: !avatar.loaded
 
         Text {
@@ -31,8 +38,8 @@ Item {
             text: avatar.fallback
             font.family: Theme.fontSans
             font.pixelSize: Math.round(avatar.size * 0.4)
-            font.weight: Font.Medium
-            color: Theme.mutedForeground
+            font.weight: Theme.fontWeight
+            color: avatar.foregroundColor
         }
     }
 
@@ -54,7 +61,7 @@ Item {
             Rectangle {
                 id: mask
                 anchors.fill: parent
-                radius: width / 2
+                radius: avatar.radius
                 layer.enabled: true
                 visible: false
             }
@@ -67,5 +74,15 @@ Item {
                 maskSpreadAtMin: 1
             }
         }
+    }
+
+    // Optional ring, drawn over the picture.
+    Rectangle {
+        anchors.fill: parent
+        radius: avatar.radius
+        color: "transparent"
+        border.width: avatar.borderWidth
+        border.color: avatar.borderColor
+        visible: avatar.borderWidth > 0
     }
 }

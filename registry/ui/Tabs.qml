@@ -7,8 +7,12 @@ import QtQuick.Templates as T
 //     TabsTrigger { text: "Password" }
 // }
 // StackLayout { currentIndex: tabs.currentIndex; ... }
+// Overridable: radius, backgroundColor (the track).
 T.TabBar {
     id: control
+
+    property real  radius: Theme.radiusLg
+    property color backgroundColor: Theme.muted
 
     implicitWidth: contentWidth + leftPadding + rightPadding
     implicitHeight: Theme.controlHeight
@@ -25,7 +29,7 @@ T.TabBar {
     }
 
     background: Rectangle {
-        radius: Theme.radiusLg
-        color: Theme.muted
+        radius: control.radius
+        color: control.backgroundColor
     }
 }

@@ -4,40 +4,65 @@ import QtQuick.Templates as T
 // A button that stays pressed. Toggle { text: "B"; checked: true }
 //   variant: default | outline
 //   size:    default | sm | lg
+// icon.source works as on Button. Overridable: radius, checkedColor,
+// hoverColor, foregroundColor, checkedForegroundColor, borderColor, borderWidth.
 T.Button {
     id: control
 
     property string variant: "default"
     property string size: "default"
 
+    property real  radius: Theme.radiusMd
+    property color checkedColor: Theme.accent
+    property color hoverColor: Theme.muted
+    property color foregroundColor: Theme.foreground
+    property color checkedForegroundColor: Theme.accentForeground
+    property color borderColor: Theme.input
+    property real  borderWidth: variant === "outline" ? Theme.borderWidth : 0
+
     checkable: true
     implicitHeight: size === "sm" ? Theme.controlHeightSm : size === "lg" ? Theme.controlHeightLg : Theme.controlHeight
     implicitWidth: Math.max(implicitHeight, implicitContentWidth + leftPadding + rightPadding)
     leftPadding: Math.round(Theme.controlPadding * (size === "sm" ? 0.5 : size === "lg" ? 0.85 : 0.67))
     rightPadding: leftPadding
+    spacing: 6
     focusPolicy: Qt.StrongFocus
     opacity: enabled ? 1 : 0.5
     hoverEnabled: true
     font.family: Theme.fontSans
     font.pixelSize: Theme.textSm
-    font.weight: Font.Medium
+    font.weight: Theme.fontWeight
+    icon.width: Math.round(Theme.textSm * 1.15)
+    icon.height: Math.round(Theme.textSm * 1.15)
 
-    contentItem: Text {
-        text: control.text
-        font: control.font
-        color: control.checked ? Theme.accentForeground
-             : control.hovered ? Theme.mutedForeground : Theme.foreground
-        horizontalAlignment: Text.AlignHCenter
-        verticalAlignment: Text.AlignVCenter
-        elide: Text.ElideRight
+    readonly property color _ink: checked ? checkedForegroundColor
+                                : hovered ? Theme.mutedForeground : foregroundColor
+
+    contentItem: Row {
+        spacing: control.spacing
+        x: (control.availableWidth - implicitWidth) / 2
+        Image {
+            anchors.verticalCenter: parent.verticalCenter
+            visible: control.icon.source.toString() !== ""
+            source: control.icon.source
+            sourceSize: Qt.size(control.icon.width, control.icon.height)
+        }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            visible: control.text !== ""
+            text: control.text
+            font: control.font
+            color: control._ink
+            elide: Text.ElideRight
+        }
     }
 
     background: Rectangle {
-        radius: Theme.radiusMd
-        color: control.checked ? Theme.accent
-             : control.hovered ? Theme.muted : "transparent"
-        border.width: control.variant === "outline" ? 1 : 0
-        border.color: Theme.input
+        radius: control.radius
+        color: control.checked ? control.checkedColor
+             : control.hovered ? control.hoverColor : "transparent"
+        border.width: control.borderWidth
+        border.color: control.borderColor
         Behavior on color { ColorAnimation { duration: Theme.durationFast } }
 
         FocusRing { shown: control.visualFocus; controlRadius: parent.radius }

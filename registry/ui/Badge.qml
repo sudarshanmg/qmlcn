@@ -2,11 +2,16 @@ import QtQuick
 
 // Badge { text: "New"; variant: "secondary" }
 //   variant: default | secondary | outline | destructive
+// It's a Rectangle, so color, radius and border.* override directly;
+// foregroundColor sets the text.
 Rectangle {
     id: badge
 
     property string text: ""
     property string variant: "default"
+    property color foregroundColor: variant === "secondary" ? Theme.secondaryForeground
+                                  : variant === "destructive" ? Theme.destructiveForeground
+                                  : variant === "outline" ? Theme.foreground : Theme.primaryForeground
 
     implicitWidth: label.implicitWidth + 16
     implicitHeight: label.implicitHeight + 4
@@ -16,7 +21,7 @@ Rectangle {
     color: variant === "secondary" ? Theme.secondary
          : variant === "destructive" ? Theme.destructive
          : variant === "outline" ? "transparent" : Theme.primary
-    border.width: variant === "outline" ? 1 : 0
+    border.width: variant === "outline" ? Theme.borderWidth : 0
     border.color: Theme.border
 
     Text {
@@ -25,9 +30,7 @@ Rectangle {
         text: badge.text
         font.family: Theme.fontSans
         font.pixelSize: Theme.textXs
-        font.weight: Font.Medium
-        color: badge.variant === "secondary" ? Theme.secondaryForeground
-             : badge.variant === "destructive" ? Theme.destructiveForeground
-             : badge.variant === "outline" ? Theme.foreground : Theme.primaryForeground
+        font.weight: Theme.fontWeight
+        color: badge.foregroundColor
     }
 }

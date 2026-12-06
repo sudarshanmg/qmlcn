@@ -1,7 +1,8 @@
 {
   "themes": [
     "neutral",
-    "editorial-mono"
+    "editorial-mono",
+    "glass"
   ],
   "base": [
     "Theme.qml"
@@ -34,7 +35,9 @@
       "files": [
         "Card.qml"
       ],
-      "dependencies": [],
+      "dependencies": [
+        "elevation"
+      ],
       "description": "Titled container with content and footer"
     },
     "checkbox": {
@@ -50,8 +53,17 @@
       "files": [
         "Dialog.qml"
       ],
-      "dependencies": [],
+      "dependencies": [
+        "elevation"
+      ],
       "description": "Modal with title, description and actions"
+    },
+    "elevation": {
+      "files": [
+        "Elevation.qml"
+      ],
+      "dependencies": [],
+      "description": "The theme's drop shadow for floating surfaces"
     },
     "focus-ring": {
       "files": [
@@ -89,14 +101,18 @@
         "MenuItem.qml",
         "MenuSeparator.qml"
       ],
-      "dependencies": [],
+      "dependencies": [
+        "elevation"
+      ],
       "description": "Dropdown and context menu"
     },
     "popover": {
       "files": [
         "Popover.qml"
       ],
-      "dependencies": [],
+      "dependencies": [
+        "elevation"
+      ],
       "description": "Floating panel anchored to its parent"
     },
     "progress": {
@@ -118,7 +134,8 @@
         "Select.qml"
       ],
       "dependencies": [
-        "focus-ring"
+        "focus-ring",
+        "elevation"
       ],
       "description": "Dropdown picker"
     },
@@ -179,7 +196,9 @@
       "files": [
         "Tooltip.qml"
       ],
-      "dependencies": [],
+      "dependencies": [
+        "elevation"
+      ],
       "description": "Hover hint"
     }
   }

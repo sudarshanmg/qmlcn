@@ -11,11 +11,21 @@ import QtQuick.Templates as T
 //           Button { text: "Log out"; variant: "destructive"; onClicked: confirm.accept() }
 //       ]
 //   }
+// Overridable: radius, backgroundColor, borderColor, borderWidth,
+// titleColor, descriptionColor, overlayColor, shadow.
 T.Dialog {
     id: control
 
     property string description: ""
     property alias actions: actionRow.data
+    property real  radius: Theme.radiusLg
+    property color backgroundColor: Theme.surface(Theme.background)
+    property color borderColor: Theme.border
+    property real  borderWidth: Theme.borderWidth
+    property color titleColor: Theme.foreground
+    property color descriptionColor: Theme.mutedForeground
+    property color overlayColor: Theme.alpha("black", 0.5)
+    property bool  shadow: Theme.shadowEnabled
 
     parent: T.Overlay.overlay
     anchors.centerIn: parent
@@ -37,7 +47,7 @@ T.Dialog {
             font.family: Theme.fontSans
             font.pixelSize: Theme.textLg
             font.weight: Font.DemiBold
-            color: Theme.foreground
+            color: control.titleColor
             wrapMode: Text.WordWrap
             Layout.fillWidth: true
         }
@@ -46,7 +56,7 @@ T.Dialog {
             text: control.description
             font.family: Theme.fontSans
             font.pixelSize: Theme.textSm
-            color: Theme.mutedForeground
+            color: control.descriptionColor
             wrapMode: Text.WordWrap
             Layout.fillWidth: true
         }
@@ -60,14 +70,16 @@ T.Dialog {
     }
 
     background: Rectangle {
-        radius: Theme.radiusLg
-        color: Theme.background
-        border.width: 1
-        border.color: Theme.border
+        radius: control.radius
+        color: control.backgroundColor
+        border.width: control.borderWidth
+        border.color: control.borderColor
+        layer.enabled: control.shadow && GraphicsInfo.api !== GraphicsInfo.Software
+        layer.effect: Elevation {}
     }
 
     T.Overlay.modal: Rectangle {
-        color: Theme.alpha("black", 0.5)
+        color: control.overlayColor
         Behavior on opacity { NumberAnimation { duration: Theme.duration } }
     }
 

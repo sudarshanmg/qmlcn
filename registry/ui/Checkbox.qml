@@ -3,8 +3,18 @@ import QtQuick.Shapes
 import QtQuick.Templates as T
 
 // Checkbox { text: "Show seconds"; checked: true }
+// Overridable: radius, checkedColor, checkmarkColor, backgroundColor,
+// borderColor, borderWidth, foregroundColor (label).
 T.CheckBox {
     id: control
+
+    property real  radius: Math.round(Theme.indicatorSize / 4)
+    property color checkedColor: Theme.primary
+    property color checkmarkColor: Theme.primaryForeground
+    property color backgroundColor: Theme.dark ? Theme.alpha(Theme.input, 0.3) : "transparent"
+    property color borderColor: Theme.input
+    property real  borderWidth: Theme.borderWidth
+    property color foregroundColor: Theme.foreground
 
     implicitWidth: implicitIndicatorWidth + (text ? spacing + implicitContentWidth : 0)
     implicitHeight: Math.max(implicitIndicatorHeight, implicitContentHeight, Theme.minTarget)
@@ -17,12 +27,11 @@ T.CheckBox {
         implicitHeight: Theme.indicatorSize
         x: control.leftPadding
         y: (control.height - height) / 2
-        radius: Math.round(Theme.indicatorSize / 4)
+        radius: control.radius
         readonly property bool marked: control.checkState !== Qt.Unchecked
-        color: marked ? Theme.primary
-             : Theme.dark ? Theme.alpha(Theme.input, 0.3) : "transparent"
-        border.width: marked ? 0 : 1
-        border.color: Theme.input
+        color: marked ? control.checkedColor : control.backgroundColor
+        border.width: marked ? 0 : control.borderWidth
+        border.color: control.borderColor
         Behavior on color { ColorAnimation { duration: Theme.durationFast } }
 
         Shape {
@@ -33,7 +42,7 @@ T.CheckBox {
             visible: parent.marked
             preferredRendererType: Shape.CurveRenderer
             ShapePath {
-                strokeColor: Theme.primaryForeground
+                strokeColor: control.checkmarkColor
                 strokeWidth: 1.75
                 fillColor: "transparent"
                 capStyle: ShapePath.RoundCap
@@ -56,8 +65,8 @@ T.CheckBox {
         text: control.text
         font.family: Theme.fontSans
         font.pixelSize: Theme.textSm
-        font.weight: Font.Medium
-        color: Theme.foreground
+        font.weight: Theme.fontWeight
+        color: control.foregroundColor
         verticalAlignment: Text.AlignVCenter
     }
 }

@@ -6,12 +6,18 @@ import QtQuick.Layouts
 //     Switch { text: "Do not disturb" }          // content
 //     footer: [ Button { text: "Save" } ]        // optional, right-aligned
 // }
+// color, radius and border.* override directly. Also: titleColor,
+// descriptionColor, spacing, shadow (defaults to the theme's shadow).
 Rectangle {
     id: card
 
     property string title: ""
     property string description: ""
     property int padding: 20
+    property int spacing: 16
+    property color titleColor: Theme.cardForeground
+    property color descriptionColor: Theme.mutedForeground
+    property bool shadow: Theme.shadowEnabled
     default property alias content: body.data
     property alias footer: footerRow.data
 
@@ -19,11 +25,13 @@ Rectangle {
     implicitHeight: column.implicitHeight + padding * 2
                     + (footerRow.visible ? footerRow.implicitHeight + column.spacing : 0)
     radius: Theme.radiusXl
-    color: Theme.card
+    color: Theme.surface(Theme.card)
     Accessible.role: Accessible.Grouping
     Accessible.name: title
-    border.width: 1
+    border.width: Theme.borderWidth
     border.color: Theme.border
+    layer.enabled: shadow && GraphicsInfo.api !== GraphicsInfo.Software
+    layer.effect: Elevation {}
 
     // Header and content keep their natural height at the top; when the card
     // is stretched (e.g. to match a taller neighbour) the footer stays on the
@@ -34,7 +42,7 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.margins: card.padding
-        spacing: 16
+        spacing: card.spacing
 
         ColumnLayout {
             visible: card.title !== "" || card.description !== ""
@@ -46,7 +54,7 @@ Rectangle {
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textBase
                 font.weight: Font.DemiBold
-                color: Theme.cardForeground
+                color: card.titleColor
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
             }
@@ -55,7 +63,7 @@ Rectangle {
                 text: card.description
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textSm
-                color: Theme.mutedForeground
+                color: card.descriptionColor
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
             }

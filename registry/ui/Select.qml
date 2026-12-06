@@ -3,8 +3,19 @@ import QtQuick.Templates as T
 
 // Select { model: ["Light", "Dark", "System"]; onActivated: i => ... }
 // With objects, set textRole (and valueRole) as with any ComboBox.
+// Overridable: radius, backgroundColor, foregroundColor, borderColor,
+// borderWidth, popupColor, highlightColor, shadow.
 T.ComboBox {
     id: control
+
+    property real  radius: Theme.radiusMd
+    property color backgroundColor: Theme.dark ? Theme.alpha(Theme.input, 0.3) : "transparent"
+    property color foregroundColor: Theme.foreground
+    property color borderColor: Theme.input
+    property real  borderWidth: Theme.borderWidth
+    property color popupColor: Theme.surface(Theme.popover)
+    property color highlightColor: Theme.accent
+    property bool  shadow: Theme.shadowEnabled
 
     implicitWidth: 180
     implicitHeight: Theme.controlHeight
@@ -18,7 +29,7 @@ T.ComboBox {
     contentItem: Text {
         text: control.displayText
         font: control.font
-        color: Theme.foreground
+        color: control.foregroundColor
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }
@@ -30,14 +41,14 @@ T.ComboBox {
         font.pixelSize: Theme.textSm
         color: Theme.mutedForeground
         rotation: control.popup.visible ? 180 : 0
+        Behavior on rotation { NumberAnimation { duration: Theme.durationFast; easing.type: Theme.easing } }
     }
 
     background: Rectangle {
-        radius: Theme.radiusMd
-        color: Theme.dark ? (control.hovered ? Theme.alpha(Theme.input, 0.5) : Theme.alpha(Theme.input, 0.3))
-                          : "transparent"
-        border.width: 1
-        border.color: control.visualFocus ? Theme.ring : Theme.input
+        radius: control.radius
+        color: control.hovered && Theme.dark ? Theme.alpha(Theme.input, 0.5) : control.backgroundColor
+        border.width: control.borderWidth
+        border.color: control.visualFocus ? Theme.ring : control.borderColor
 
         FocusRing { shown: control.visualFocus; controlRadius: parent.radius }
     }
@@ -62,8 +73,8 @@ T.ComboBox {
             elide: Text.ElideRight
         }
         background: Rectangle {
-            radius: Theme.radiusSm
-            color: item.highlighted ? Theme.accent : "transparent"
+            radius: Math.max(0, control.radius - 2)
+            color: item.highlighted ? control.highlightColor : "transparent"
         }
 
         Text {
@@ -92,10 +103,12 @@ T.ComboBox {
         }
 
         background: Rectangle {
-            radius: Theme.radiusMd
-            color: Theme.popover
-            border.width: 1
+            radius: control.radius
+            color: control.popupColor
+            border.width: Theme.borderWidth
             border.color: Theme.border
+            layer.enabled: control.shadow && GraphicsInfo.api !== GraphicsInfo.Software
+            layer.effect: Elevation {}
         }
 
         enter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.durationFast } }

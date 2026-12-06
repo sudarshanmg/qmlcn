@@ -2,8 +2,18 @@ import QtQuick
 import QtQuick.Templates as T
 
 // Switch { text: "Wi-Fi"; checked: true; onToggled: ... }
+// Overridable: checkedColor, trackColor, knobColor, checkedKnobColor,
+// trackWidth, trackHeight, foregroundColor (label).
 T.Switch {
     id: control
+
+    property color checkedColor: Theme.primary
+    property color trackColor: Theme.dark ? Theme.alpha(Theme.input, 0.8) : Theme.input
+    property color knobColor: Theme.dark ? Theme.foreground : Theme.background
+    property color checkedKnobColor: Theme.dark ? Theme.primaryForeground : Theme.background
+    property real  trackWidth: Theme.indicatorSize * 2
+    property real  trackHeight: Theme.indicatorSize + 2
+    property color foregroundColor: Theme.foreground
 
     implicitWidth: implicitIndicatorWidth + (text ? spacing + implicitContentWidth : 0)
     implicitHeight: Math.max(implicitIndicatorHeight, implicitContentHeight, Theme.minTarget)
@@ -12,13 +22,12 @@ T.Switch {
     hoverEnabled: true
 
     indicator: Rectangle {
-        implicitWidth: Theme.indicatorSize * 2
-        implicitHeight: Theme.indicatorSize + 2
+        implicitWidth: control.trackWidth
+        implicitHeight: control.trackHeight
         x: control.leftPadding
         y: (control.height - height) / 2
         radius: Theme.radiusFull
-        color: control.checked ? Theme.primary
-             : Theme.dark ? Theme.alpha(Theme.input, 0.8) : Theme.input
+        color: control.checked ? control.checkedColor : control.trackColor
         Behavior on color { ColorAnimation { duration: Theme.duration } }
 
         Rectangle {
@@ -26,9 +35,8 @@ T.Switch {
             radius: Theme.radiusFull
             y: 2
             x: control.checked ? parent.width - width - 2 : 2
-            color: Theme.dark ? (control.checked ? Theme.primaryForeground : Theme.foreground)
-                              : Theme.background
-            Behavior on x { NumberAnimation { duration: Theme.duration; easing.type: Easing.OutCubic } }
+            color: control.checked ? control.checkedKnobColor : control.knobColor
+            Behavior on x { NumberAnimation { duration: Theme.duration; easing.type: Theme.easing } }
         }
 
         FocusRing { shown: control.visualFocus; controlRadius: parent.height / 2 }
@@ -39,8 +47,8 @@ T.Switch {
         text: control.text
         font.family: Theme.fontSans
         font.pixelSize: Theme.textSm
-        font.weight: Font.Medium
-        color: Theme.foreground
+        font.weight: Theme.fontWeight
+        color: control.foregroundColor
         verticalAlignment: Text.AlignVCenter
     }
 }

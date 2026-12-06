@@ -2,10 +2,17 @@ import QtQuick
 import QtQuick.Templates as T
 
 // Input { placeholderText: "Search apps"; onAccepted: ... }
+// Overridable: radius, backgroundColor, borderColor, focusColor,
+// borderWidth, plus TextField's own color / placeholderTextColor / font.
 T.TextField {
     id: control
 
     property bool invalid: false
+    property real  radius: Theme.radiusMd
+    property color backgroundColor: Theme.dark ? Theme.alpha(Theme.input, 0.3) : "transparent"
+    property color borderColor: Theme.input
+    property color focusColor: Theme.ring
+    property real  borderWidth: Theme.borderWidth
 
     implicitWidth: 240
     implicitHeight: Theme.controlHeight
@@ -34,11 +41,11 @@ T.TextField {
     }
 
     background: Rectangle {
-        radius: Theme.radiusMd
-        color: Theme.dark ? Theme.alpha(Theme.input, 0.3) : "transparent"
-        border.width: 1
+        radius: control.radius
+        color: control.backgroundColor
+        border.width: control.borderWidth
         border.color: control.invalid ? Theme.destructive
-                    : control.activeFocus ? Theme.ring : Theme.input
+                    : control.activeFocus ? control.focusColor : control.borderColor
         Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }
 
         FocusRing { shown: control.activeFocus; controlRadius: parent.radius }

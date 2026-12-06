@@ -60,10 +60,12 @@ QtObject {
                                                   (source[dark ? "dark" : "light"]) || {})
 
     // Themes write colors the CSS way (#rrggbbaa); QML reads #aarrggbb.
-    function _color(key) {
-        const v = String(_scheme[key])
+    function _css(v) {
+        v = String(v)
         return v.length === 9 && v[0] === "#" ? "#" + v.slice(7) + v.slice(1, 7) : v
     }
+    function _color(key) { return _css(_scheme[key]) }
+    function _num(v, fallback) { return typeof v === "number" ? v : fallback }
 
     // ── Colors ──────────────────────────────────────────────────
     readonly property color background:            _color("background")
@@ -93,6 +95,27 @@ QtObject {
     readonly property real radiusLg:   radius
     readonly property real radiusXl:   radius + 4
     readonly property real radiusFull: 9999
+
+    // ── Shape, surface and depth ────────────────────────────────
+    // Optional theme keys, for rices that want a different feel without
+    // touching components: "borderWidth", "focusRingWidth", "surfaceOpacity",
+    // "shadow": { enabled, blur, offsetY, opacity, color }.
+    readonly property real borderWidth:    _num(source.borderWidth, 1)
+    readonly property real focusRingWidth: _num(source.focusRingWidth, 3)
+    // Below 1, cards, popovers, menus and dialogs turn translucent (pair it
+    // with compositor blur for glass).
+    readonly property real surfaceOpacity: _num(source.surfaceOpacity, 1)
+    readonly property var  _shadow: Object.assign({ enabled: false, blur: 0.5, offsetY: 4,
+                                                    opacity: 0.35, color: "#000000" },
+                                                  source.shadow || {})
+    readonly property bool  shadowEnabled: _shadow.enabled === true
+    readonly property real  shadowBlur:    _shadow.blur
+    readonly property real  shadowOffsetY: _shadow.offsetY
+    readonly property real  shadowOpacity: _shadow.opacity
+    readonly property color shadowColor:   _css(_shadow.color)
+
+    // A surface color at the theme's surfaceOpacity.
+    function surface(c) { return alpha(c, surfaceOpacity) }
 
     // ── Density ─────────────────────────────────────────────────
     readonly property var _densities: ({
@@ -124,14 +147,27 @@ QtObject {
     readonly property int textLg:   Math.round(_base * 1.29)
     readonly property int textXl:   Math.round(_base * 1.43)
     readonly property int text2xl:  Math.round(_base * 1.71)
+    // Weight of control labels: theme key "fontWeight": normal | medium | semibold | bold.
+    readonly property int fontWeight: ({ normal: Font.Normal, medium: Font.Medium,
+                                         semibold: Font.DemiBold, bold: Font.Bold })[source.fontWeight]
+                                      || Font.Medium
 
     // ── Spacing: the Tailwind 4px grid. space(4) == 16 ──────────
     function space(n) { return n * 4 }
 
     // ── Motion ──────────────────────────────────────────────────
-    readonly property int durationFast: reduceMotion ? 0 : 120
-    readonly property int duration:     reduceMotion ? 0 : 180
-    readonly property int durationSlow: reduceMotion ? 0 : 280
+    // Theme key "motion": { scale: 1, easing: "outCubic" }. scale stretches
+    // every duration (0.5 = snappier, 2 = lazier); easing is one of linear,
+    // outQuad, outCubic, outQuint, outBack, inOutQuad, inOutCubic.
+    readonly property var  _motion: Object.assign({ scale: 1, easing: "outCubic" }, source.motion || {})
+    readonly property int  durationFast: reduceMotion ? 0 : Math.round(120 * _motion.scale)
+    readonly property int  duration:     reduceMotion ? 0 : Math.round(180 * _motion.scale)
+    readonly property int  durationSlow: reduceMotion ? 0 : Math.round(280 * _motion.scale)
+    readonly property int  easing: ({ linear: Easing.Linear, outQuad: Easing.OutQuad,
+                                      outCubic: Easing.OutCubic, outQuint: Easing.OutQuint,
+                                      outBack: Easing.OutBack, inOutQuad: Easing.InOutQuad,
+                                      inOutCubic: Easing.InOutCubic })[_motion.easing]
+                                   ?? Easing.OutCubic
 
     // ── Helpers ─────────────────────────────────────────────────
     // A token at reduced opacity, like Tailwind's `bg-primary/90`.

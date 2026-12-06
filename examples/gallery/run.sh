@@ -11,7 +11,7 @@ cd "$(dirname "$0")"
 # The bundled themes as a JS module, so the gallery's picker can swap them live.
 python3 - <<'PY'
 import json
-names = {"neutral": "neutral", "editorialMono": "editorial-mono"}
+names = {"neutral": "neutral", "editorialMono": "editorial-mono", "glass": "glass"}
 with open("themes.mjs", "w") as out:
     for var, f in names.items():
         out.write(f"export const {var} = {json.dumps(json.load(open(f'../../themes/{f}.json')))};\n")

@@ -91,10 +91,11 @@ fork or a local folder, set `QMLCN_REGISTRY` to a URL or path.
 |---|---|
 | `avatar` | round picture with an initials `fallback` until it loads |
 | `badge` | default, secondary, outline, destructive |
-| `button` | default, secondary, outline, ghost, destructive, link; sizes sm, default, lg, icon |
+| `button` | default, secondary, outline, ghost, destructive, link; sizes sm, default, lg, icon; `icon.source` |
 | `card` | title, description, content, footer |
 | `checkbox` | checked, unchecked, partial |
 | `dialog` | modal with title, description and action buttons |
+| `elevation` | the theme's drop shadow, used by floating surfaces |
 | `input` | text field with placeholder and an `invalid` state |
 | `kbd` | a keyboard key, for shortcut hints |
 | `label` | themed text, normal or `muted` |
@@ -107,7 +108,7 @@ fork or a local folder, set `QMLCN_REGISTRY` to a URL or path.
 | `slider` | range slider |
 | `switch` | on/off toggle |
 | `tabs` | `Tabs` + `TabsTrigger`; pair with a `StackLayout` |
-| `toggle` | two-state button, default or outline |
+| `toggle` | two-state button, default or outline; `icon.source` |
 | `toggle-group` | row of toggles, `exclusive` or independent |
 | `tooltip` | hover hint |
 
@@ -120,7 +121,7 @@ Your theme lives in `ui/theme.mjs`: both color schemes, plus radius, fonts,
 Quick app can import it. Leave `font` out to use the system UI font.
 
 ```sh
-qmlcn theme editorial-mono   # a bundled theme (neutral, editorial-mono)
+qmlcn theme editorial-mono   # a bundled theme (neutral, editorial-mono, glass)
 qmlcn theme ./globals.css    # import a shadcn theme: oklch, hsl and hex all work
 ```
 
@@ -148,6 +149,54 @@ own QML:
 - **Spacing and motion:** `space(n)` (a 4px grid), `duration*`
 
 Tokens missing from a theme fall back to shadcn's neutral values.
+
+### Ricing: the feel, theme-wide
+
+Beyond colors, a theme can change how everything *feels* without touching a
+component. All keys are optional:
+
+```json
+{
+  "radius": 16,
+  "borderWidth": 1,
+  "focusRingWidth": 2,
+  "surfaceOpacity": 0.72,
+  "shadow": { "enabled": true, "blur": 0.8, "offsetY": 8, "opacity": 0.5, "color": "#000000" },
+  "fontWeight": "normal",
+  "motion": { "scale": 1.3, "easing": "outBack" }
+}
+```
+
+- `surfaceOpacity` below 1 makes cards, menus, popovers and dialogs
+  translucent; pair it with your compositor's blur for glass.
+- `shadow` draws under floating surfaces (skipped on the software renderer).
+- `fontWeight`: `normal`, `medium`, `semibold` or `bold`, for control labels.
+- `motion.scale` stretches every animation (0.5 snappy, 2 lazy; 0 is none);
+  `motion.easing` is `linear`, `outQuad`, `outCubic`, `outQuint`, `outBack`,
+  `inOutQuad` or `inOutCubic`.
+
+The bundled `glass` theme uses all of them.
+
+### Ricing: one component at a time
+
+Every component takes override properties that default to the theme, so one
+button can break the rules without a fork:
+
+```qml
+Button { text: "Pill"; radius: height / 2 }
+Button { text: "Mauve"; backgroundColor: "#cba6f7"; foregroundColor: "#1e1e2e"; hoverColor: "#b4befe" }
+Switch { checkedColor: "#88c0d0"; checkedKnobColor: "#2e3440" }
+Slider { fillColor: "#f9e2af"; trackHeight: 10; handleSize: 22; handleRadius: 6 }
+Avatar { radius: 10; borderWidth: 2; borderColor: "#a6e3a1" }
+Menu   { radius: 14; backgroundColor: "#1e1e2ee6"; shadow: true }
+```
+
+The names repeat across components: `radius`, `backgroundColor`,
+`foregroundColor`, `borderColor`, `borderWidth`, `hoverColor`, `checkedColor`,
+`highlightColor`, `shadow`. Each file lists its own at the top. Rectangle-based
+components (Badge, Card, Kbd, Separator) take `color`, `radius` and `border.*`
+directly. And because the files are yours, anything the props don't cover is
+one edit away.
 
 ## Contributing a component
 
