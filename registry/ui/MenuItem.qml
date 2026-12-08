@@ -24,7 +24,8 @@ T.MenuItem {
     readonly property color _ink: highlighted ? highlightedTextColor : foregroundColor
 
     implicitWidth: Math.max(implicitBackgroundWidth, implicitContentWidth + leftPadding + rightPadding)
-    implicitHeight: Theme.rowHeight
+    implicitHeight: Math.max(Theme.rowHeight, implicitContentHeight + topPadding + bottomPadding)
+    verticalPadding: 4
     leftPadding: 8
     rightPadding: subMenu || checkable ? 28 : 8
     opacity: enabled ? 1 : 0.5

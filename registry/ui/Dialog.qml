@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Templates as T
@@ -7,8 +8,8 @@ import QtQuick.Templates as T
 //       id: confirm
 //       title: "Log out?"; description: "Unsaved work in open apps is lost."
 //       actions: [
-//           Button { text: "Cancel"; variant: "outline"; onClicked: confirm.reject() },
-//           Button { text: "Log out"; variant: "destructive"; onClicked: confirm.accept() }
+//           Button { text: "Cancel"; onClicked: confirm.reject() },
+//           Button { text: "Log out"; variant: Button.Destructive; onClicked: confirm.accept() }
 //       ]
 //   }
 // Overridable: radius, backgroundColor, borderColor, borderWidth,

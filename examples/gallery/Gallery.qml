@@ -78,19 +78,19 @@ Item {
                         spacing: 8
                         Layout.fillWidth: true
                         Button { text: "Push" }
-                        Button { text: "Primary"; variant: "primary" }
-                        Button { text: "Secondary"; variant: "secondary" }
-                        Button { text: "Outline"; variant: "outline" }
-                        Button { text: "Ghost"; variant: "ghost" }
-                        Button { text: "Destructive"; variant: "destructive" }
-                        Button { text: "Link"; variant: "link" }
+                        Button { text: "Primary"; variant: Button.Primary }
+                        Button { text: "Secondary"; variant: Button.Secondary }
+                        Button { text: "Outline"; variant: Button.Outline }
+                        Button { text: "Ghost"; variant: Button.Ghost }
+                        Button { text: "Destructive"; variant: Button.Destructive }
+                        Button { text: "Link"; variant: Button.Link }
                     }
                     Flow {
                         spacing: 8
                         Layout.fillWidth: true
-                        Button { text: "Small"; size: "sm" }
-                        Button { text: "Large"; size: "lg" }
-                        Button { text: "+"; size: "icon"; variant: "ghost" }
+                        Button { text: "Small"; size: Button.Small }
+                        Button { text: "Large"; size: Button.Large }
+                        Button { text: "+"; size: Button.Icon; variant: Button.Ghost }
                         Button { text: "Disabled"; enabled: false }
                         Button {
                             id: tipButton
@@ -117,9 +117,9 @@ Item {
                             Toggle { text: "U" }
                         }
                         ToggleGroup {
-                            Toggle { text: "Left"; variant: "outline"; checked: true }
-                            Toggle { text: "Center"; variant: "outline" }
-                            Toggle { text: "Right"; variant: "outline" }
+                            Toggle { text: "Left"; variant: Toggle.Outline; checked: true }
+                            Toggle { text: "Center"; variant: Toggle.Outline }
+                            Toggle { text: "Right"; variant: Toggle.Outline }
                         }
                     }
                     RowLayout {
@@ -197,7 +197,7 @@ Item {
                         RowLayout {
                             spacing: 8
                             Label { text: "Signed in since 09:12"; muted: true; Layout.fillWidth: true }
-                            Button { text: "Log out"; variant: "destructive"; size: "sm"; onClicked: logout.open() }
+                            Button { text: "Log out"; variant: Button.Destructive; size: Button.Small; onClicked: logout.open() }
                         }
                     }
                 }
@@ -235,7 +235,7 @@ Item {
                         spacing: 10
                         Layout.fillWidth: true
                         Button { text: "Pill"; radius: height / 2 }
-                        Button { text: "Sharp"; variant: "outline"; radius: 0; borderWidth: 2 }
+                        Button { text: "Sharp"; variant: Button.Outline; radius: 0; borderWidth: 2 }
                         Button { text: "Catppuccin"; backgroundColor: "#cba6f7"; foregroundColor: "#1e1e2e"; hoverColor: "#b4befe" }
                         Button { text: "Gruvbox"; backgroundColor: "#fe8019"; foregroundColor: "#282828"; radius: 2 }
                         Switch { text: "Nord"; checked: true; checkedColor: "#88c0d0"; checkedKnobColor: "#2e3440" }
@@ -258,9 +258,9 @@ Item {
                         spacing: 6
                         Layout.fillWidth: true
                         Badge { text: "Default" }
-                        Badge { text: "Secondary"; variant: "secondary" }
-                        Badge { text: "Outline"; variant: "outline" }
-                        Badge { text: "Destructive"; variant: "destructive" }
+                        Badge { text: "Secondary"; variant: Badge.Secondary }
+                        Badge { text: "Outline"; variant: Badge.Outline }
+                        Badge { text: "Destructive"; variant: Badge.Destructive }
                     }
                 }
 
@@ -327,7 +327,7 @@ Item {
         description: "Apps you have open will be closed. Unsaved work is lost."
         actions: [
             Button { text: "Cancel"; onClicked: logout.reject() },
-            Button { text: "Log out"; variant: "destructive"; onClicked: logout.accept() }
+            Button { text: "Log out"; variant: Button.Destructive; onClicked: logout.accept() }
         ]
     }
 }

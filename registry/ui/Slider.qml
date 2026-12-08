@@ -42,7 +42,7 @@ T.Slider {
         x: control.handle.x
         y: control.handle.y + 1
         width: control.handle.width; height: control.handle.height
-        radius: control.handle.radius
+        radius: Math.min(control.handleRadius, control.handleSize / 2)
         color: Theme.alpha("#000000", Theme.dark ? 0.35 : 0.12)
         z: -0.5
     }

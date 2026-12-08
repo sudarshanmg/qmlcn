@@ -2,3 +2,6 @@ examples/gallery/ui/
 CLAUDE*
 __pycache__/
 examples/gallery/themes.mjs
+tests/ui/
+tests/cmake/ui/
+tests/cmake/build/

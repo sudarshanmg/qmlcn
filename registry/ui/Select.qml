@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Shapes
 import QtQuick.Templates as T
@@ -21,8 +22,12 @@ T.ComboBox {
     property color highlightedTextColor: Theme.accentForeground
     property bool  shadow: Theme.shadowEnabled
 
-    implicitWidth: 180
-    implicitHeight: Theme.controlHeight
+    implicitWidth: Math.max(implicitBackgroundWidth + leftInset + rightInset,
+                            implicitContentWidth + leftPadding + rightPadding)
+    implicitHeight: Math.max(implicitBackgroundHeight + topInset + bottomInset,
+                             implicitContentHeight + topPadding + bottomPadding)
+    topPadding: 4
+    bottomPadding: 4
     leftPadding: Theme.controlPadding
     rightPadding: Theme.controlPadding + 18
     font.family: Theme.fontSans
@@ -75,6 +80,8 @@ T.ComboBox {
                                    : backgroundColor
 
     background: Face {
+        implicitWidth: 180
+        implicitHeight: Theme.controlHeight
         color: control._fill
         radius: control.radius
         borderColor: control.borderColor
@@ -90,7 +97,8 @@ T.ComboBox {
         required property int index
 
         width: ListView.view.width
-        implicitHeight: Theme.rowHeight
+        implicitHeight: Math.max(Theme.rowHeight, implicitContentHeight + topPadding + bottomPadding)
+        verticalPadding: 4
         leftPadding: 8
         rightPadding: 28
         hoverEnabled: true

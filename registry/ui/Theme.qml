@@ -21,7 +21,7 @@ QtObject {
 
     // "dark" or "light". Starts from the theme; set it at runtime to switch.
     property string mode: ThemeFile.theme.mode || "dark"
-    readonly property bool dark: mode !== "light"
+    readonly property bool dark: option("Theme", "mode", mode, ["dark", "light"]) !== "light"
     function toggleMode() { mode = dark ? "light" : "dark" }
 
     // compact: dense tools and pro apps
@@ -143,7 +143,7 @@ QtObject {
         default: { sm: 28, md: 32, lg: 36, row: 28, padX: 12, indicator: 16, target: 0,  text: 1 },
         touch:   { sm: 40, md: 44, lg: 52, row: 44, padX: 16, indicator: 22, target: 44, text: 1.15 }
     })
-    readonly property var _d: _densities[density] || _densities["default"]
+    readonly property var _d: _densities[option("Theme", "density", density, ["default", "compact", "touch"])]
 
     readonly property int controlHeightSm: _d.sm   // small buttons, chips
     readonly property int controlHeight:   _d.md   // buttons, inputs, selects
@@ -156,7 +156,9 @@ QtObject {
     // ── Type ────────────────────────────────────────────────────
     // Sizes follow the system UI font (and so the user's text-size setting);
     // textSm is the body size controls use, the others step around it.
-    readonly property font _systemFont: Qt.application.font
+    // Qt.application is the QtQuick application object at runtime, which has
+    // `font`; qmllint only knows the QtQml base type, hence the suppression.
+    readonly property font _systemFont: Qt.application.font // qmllint disable missing-property
     readonly property real _base: (_systemFont.pixelSize > 0 ? _systemFont.pixelSize
                                                              : _systemFont.pointSize * 4 / 3) * _d.text
     readonly property string fontSans: (source.font && source.font.sans) || _systemFont.family
@@ -194,6 +196,15 @@ QtObject {
                                    ?? Easing.OutCubic
 
     // ── Helpers ─────────────────────────────────────────────────
+    // `mode` and `density` are strings (they come from theme files), which
+    // QML can't type-check. option() returns `value` when it is one of
+    // `allowed`, and otherwise warns and returns the first allowed value.
+    function option(owner, name, value, allowed) {
+        if (allowed.indexOf(value) >= 0) return value
+        console.warn(`qmlcn ${owner}: unknown ${name} "${value}"; use one of: ${allowed.join(", ")}`)
+        return allowed[0]
+    }
+
     // A token at reduced opacity.
     function alpha(c, a) {
         const q = Qt.color(c)

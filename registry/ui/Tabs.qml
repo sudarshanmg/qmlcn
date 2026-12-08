@@ -17,7 +17,7 @@ T.TabBar {
     property real  lineWidth: Theme.borderWidth
 
     implicitWidth: contentWidth + leftPadding + rightPadding
-    implicitHeight: Theme.controlHeight + 4
+    implicitHeight: contentHeight + topPadding + bottomPadding
     padding: 0
     spacing: 2
 

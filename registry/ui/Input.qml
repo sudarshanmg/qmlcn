@@ -14,8 +14,12 @@ T.TextField {
     property color focusColor: Theme.ring
     property real  borderWidth: Theme.borderWidth
 
-    implicitWidth: 240
-    implicitHeight: Theme.controlHeight
+    implicitWidth: Math.max(implicitBackgroundWidth + leftInset + rightInset,
+                            contentWidth + leftPadding + rightPadding)
+    implicitHeight: Math.max(implicitBackgroundHeight + topInset + bottomInset,
+                             contentHeight + topPadding + bottomPadding)
+    topPadding: 4
+    bottomPadding: 4
     leftPadding: Theme.controlPadding
     rightPadding: Theme.controlPadding
     font.family: Theme.fontSans
@@ -31,7 +35,7 @@ T.TextField {
     // Templates draw no placeholder of their own.
     Text {
         x: control.leftPadding
-        width: control.availableWidth
+        width: control.width - control.leftPadding - control.rightPadding
         height: control.height
         visible: control.text === "" && control.preeditText === ""
         text: control.placeholderText
@@ -42,6 +46,8 @@ T.TextField {
     }
 
     background: Rectangle {
+        implicitWidth: 240
+        implicitHeight: Theme.controlHeight
         radius: control.radius
         color: control.backgroundColor
         border.width: control.borderWidth

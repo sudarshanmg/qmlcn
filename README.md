@@ -57,7 +57,7 @@ Card {
     title: "Wi-Fi"
     description: "Connect to a network."
     Switch { text: "Enabled"; checked: true }
-    footer: [ Button { text: "Settings"; variant: "outline" } ]
+    footer: [ Button { text: "Settings"; variant: Button.Outline } ]
 }
 ```
 
@@ -70,14 +70,36 @@ qmlcn/examples/gallery/run.sh shell   # in Quickshell
 ```
 
 The `ui/` folder is a normal QML directory import, so it works with the `qml`
-runtime, `QQmlApplicationEngine` loading from disk, and Quickshell. Wiring it
-into a CMake `qt_add_qml_module` build isn't documented yet.
+runtime, `QQmlApplicationEngine` loading from disk, and Quickshell.
+
+### In a CMake project
+
+For a compiled Qt app, make `ui/` a proper QML module instead. You get
+qmlcachegen compilation, qmllint, and IDE completion:
+
+```sh
+qmlcn init --cmake             # ui/CMakeLists.txt (yours) + ui/qmlcn.cmake (generated)
+qmlcn add button select
+```
+
+```cmake
+find_package(Qt6 REQUIRED COMPONENTS Quick QuickControls2)
+add_subdirectory(ui)
+target_link_libraries(your_app PRIVATE qmlcn_uiplugin)
+```
+
+Then `import App.Ui` in QML (pick another URI with `--uri`). `qmlcn add`
+rewrites `ui/qmlcn.cmake`, the file list with Theme.qml marked as a
+singleton, so it never touches your own CMake files. `tests/cmake/` is a
+complete example, and CI builds it.
 
 ## CLI
 
 ```text
-qmlcn init [--dir ui] [--theme neutral]   set up Theme.qml, theme.mjs and qmldir
+qmlcn init [--dir ui] [--theme neutral] [--ref v0.2.0] [--cmake]
+                                          set up Theme.qml, theme.mjs and qmldir
 qmlcn add button card ...  | --all        copy components and what they need
+qmlcn diff [Button.qml ...] [--ref REF]   what you edited, what changed upstream
 qmlcn list                                show the components
 qmlcn theme <name | file.json | globals.css>
                                           switch theme, or import one from CSS
@@ -87,6 +109,30 @@ qmlcn theme <name | file.json | globals.css>
 so your edits are safe. The `qmldir` file is only ever added to: your own
 entries are kept.
 
+### Versions
+
+`init` pins a release: by default the one matching your CLI, or any tag,
+branch or commit with `--ref`. It records the exact commit in
+`ui/qmlcn.json`, with a sha256 of every file it writes. Every later `add`
+fetches from that same commit, so two people adding a component a month apart
+get identical files, and a project never mixes versions. Commit
+`qmlcn.json`.
+
+Because the lock knows what each file looked like when it arrived, `qmlcn
+diff` can tell your edits apart from upstream changes:
+
+```text
+$ qmlcn diff --ref v0.3.0
+  Button.qml             edited by you
+  Select.qml             changed upstream
+  Menu.qml               edited by you and changed upstream
+$ qmlcn diff Select.qml --ref v0.3.0     # print the actual diffs
+```
+
+To move to a newer release, look at the diff, then run `qmlcn init --ref
+v0.3.0 --overwrite` and re-add the components you want replaced with
+`--overwrite`.
+
 Run from a clone, the CLI uses that clone's files instead of GitHub. To use a
 fork or a local folder, set `QMLCN_REGISTRY` to a URL or path.
 
@@ -95,8 +141,8 @@ fork or a local folder, set `QMLCN_REGISTRY` to a URL or path.
 | Name | What you get |
 |---|---|
 | `avatar` | round picture with an initials `fallback` until it loads |
-| `badge` | default, secondary, outline, destructive |
-| `button` | default (neutral face, hairline border), primary (accent), destructive, secondary, outline, ghost, link; sizes sm, default, lg, icon; `icon.source` |
+| `badge` | `Badge.Default`, `Secondary`, `Outline`, `Destructive` |
+| `button` | `variant: Button.Default` (neutral face), `Primary` (accent), `Destructive`, `Secondary`, `Outline`, `Ghost`, `Link`; `size: Button.Regular`, `Small`, `Large`, `Icon`; the standard `icon.*`, `display`, `flat`, `highlighted`, `checkable` |
 | `card` | title, description, content, footer |
 | `checkbox` | checked, unchecked, partial |
 | `dialog` | modal with title, description and action buttons |
@@ -113,7 +159,7 @@ fork or a local folder, set `QMLCN_REGISTRY` to a URL or path.
 | `slider` | range slider |
 | `switch` | on/off toggle |
 | `tabs` | `Tabs` + `TabsTrigger`, underlined in the accent color; pair with a `StackLayout` |
-| `toggle` | two-state button, default or outline; `icon.source` |
+| `toggle` | two-state button, `Toggle.Default` or `Toggle.Outline`; `icon.*`, `display` |
 | `toggle-group` | row of toggles, `exclusive` or independent |
 | `tooltip` | hover hint |
 
@@ -204,7 +250,10 @@ Menu   { radius: 14; backgroundColor: "#1e1e2ee6"; shadow: true }
 
 The names repeat across components: `radius`, `backgroundColor`,
 `foregroundColor`, `borderColor`, `borderWidth`, `hoverColor`, `checkedColor`,
-`highlightColor`, `shadow`. Each file lists its own at the top. Rectangle-based
+`highlightColor`, `shadow`. Each file lists its own at the top.
+
+Variants and sizes are enums (`variant: Button.Primary`), so qmllint and the
+engine catch a misspelling instead of quietly drawing the default. Rectangle-based
 components (Badge, Card, Kbd, Separator) take `color`, `radius` and `border.*`
 directly. And because the files are yours, anything the props don't cover is
 one edit away.
@@ -219,10 +268,19 @@ one edit away.
    and `description`.
 3. Show it in `examples/gallery/Gallery.qml`. Then run `examples/gallery/run.sh`,
    `run.sh shell` and `QT_QUICK_BACKEND=software run.sh`, and check that each
-   starts with no warnings.
+   starts with no warnings (set `QT_FORCE_STDERR_LOGGING=1`, or Qt may send
+   them to the system journal instead of your terminal).
+4. Run `tests/run.sh` (QML tests) and `tests/cmake.sh` (builds the components
+   as a CMake module and fails on any qmllint warning). CI runs both.
 
-Templates give controls no size of their own, so every component must set
-`implicitWidth` and `implicitHeight`.
+Templates give controls no size of their own. Size controls the way Qt's own
+styles do: the background's implicit size is the minimum (the density's
+control height), and `implicitWidth`/`implicitHeight` take the larger of that
+and content plus padding, so big text grows a control instead of overflowing
+it. Button and Toggle draw their content with `IconLabel` from
+`QtQuick.Controls.impl`, which every built-in Qt style uses for elision,
+`display` modes, mirroring and theme icons. That module isn't covered by Qt's
+compatibility promise, so a future Qt could change it.
 
 ## License
 

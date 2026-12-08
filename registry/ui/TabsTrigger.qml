@@ -15,7 +15,8 @@ T.TabButton {
     property real  radius: Theme.radiusSm
 
     implicitWidth: implicitContentWidth + leftPadding + rightPadding
-    implicitHeight: Theme.controlHeight + 4
+    implicitHeight: Math.max(Theme.controlHeight + 4, implicitContentHeight + topPadding + bottomPadding)
+    bottomPadding: 4
     leftPadding: Theme.controlPadding
     rightPadding: Theme.controlPadding
     hoverEnabled: true
